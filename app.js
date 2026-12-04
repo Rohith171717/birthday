@@ -651,6 +651,11 @@ function showResult() {
   $("resTitle").textContent = res.title;
   $("resText").classList.add("hidden");
   $("resHeart").textContent = fill(CONFIG.resultHeart || "");
+  const all = CONFIG.resultAll;
+  $("resAllTitle").textContent = all ? fill(all.title) : "";
+  $("resAll").textContent = all ? fill(all.text) : "";
+  $("resAllTitle").classList.toggle("hidden", !all);
+  $("resAll").classList.toggle("hidden", !all);
   $("resSorry").textContent = fill(CONFIG.resultSorry || "");
   $("resSorry").classList.toggle("hidden", !CONFIG.resultSorry);
   $("resPicks").innerHTML = picks.map((p) => `<li>${esc(p.q)}<b>${esc(p.a)}</b></li>`).join("");

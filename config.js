@@ -110,10 +110,13 @@ export const CONFIG = {
   ],
 
   // Result shown for the tag she picked most. {name} / {nick} become her name / nickname.
-  // text = the opening line for that result; resultHeart + resultSorry are added under every result.
   // Quiz result: the same card for every answer
   result: { emoji: "💞", title: "Best Friend + Best Partner" },
   resultHeart: "Intha konja varushama nee enakku ellamae-va irundhirukka… nalla friend-a, eppavum en kooda irundha. Enakku kidaicha best friend nee thaan {name}… naan unna eppavum maraka maatten 💗",
+  resultAll: {
+    title: "Enakku ellamae nee dhaan 💗",
+    text: "Snake, un ella answer-layum naan iruppen-nu ninaikkiren… en life-la nee irukka maadhiriyae. Ellathukkum thanks… un kooda irundha appo dhaan en life-oda best memory-a irukkum, eppovum 🥹",
+  },
   resultSorry: "Naan kovathula edhaachu solli irundha… adhu kovathula sonnadhu mattum thaan, manasula irundhu sonnadhu illa. Naan edhaachu thappu pannirundha, sorry ellathukum 🥺🙏",
 
   // ── Official birthday report (big number + finding) ─────────
