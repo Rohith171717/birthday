@@ -41,7 +41,7 @@ export const CONFIG = {
     yes: "Tharuven 🥰",
     no: "Thara mattan 😄",
     noStages: [
-      { emoji: "😤", q: "Ennadhu?! Tara maattiya? 😤", sub: "Birthday girl oru cake kuda thara maattiya? Half piece aavadhu kudu 🥺", no: "Mudiyaadhu 😄" },
+      { emoji: "😤", q: "Ennadhu?! Thara maattiya? 😤", sub: "Birthday girl oru cake kuda thara maattiya? Half piece aavadhu kudu 🥺", no: "Mudiyaadhu 😄" },
       { emoji: "😭", q: "Please… oru chinna piece mattum 🥺", sub: "Illana inga ukkaandhu azhuven 😭", no: "Sari, tharuven 😌" },
     ],
     thanks: { emoji: "🥹", q: "Thank you {name} madam… 💖", sub: "Un kaiyaala first piece kudu enaku… idhuvae enakku periya gift mathiri 💗" },
