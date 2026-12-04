@@ -42,12 +42,8 @@ export const CONFIG = {
     no: "Tara maatten 😄",
     noStages: [
       { emoji: "😤", q: "Ennadhu?! Tara maattiya? 😤", sub: "Birthday girl oru cake kuda thara maattiya? Half piece aavadhu kudu 🥺", no: "Mudiyaadhu 😄" },
-      { emoji: "😭", q: "Please… oru chinna piece mattum 🥺", sub: "Illana inga ukkaandhu azhuven 😭", no: "Azhu, paravaala 😂" },
-      { emoji: "🐍", q: "Snake nu sariyaa dhaan peru vechirukken 🐍", sub: "Seri deal: en birthday ku unakku 2 piece tharen 🤝", no: "Appavum mudiyaadhu 😄" },
-      { emoji: "🥲", q: "Sari, cake full ah nee ye saapidu…", sub: "Naan inga paathukitte irukken 🥲", no: "Sari sari, tharuven 😌" },
+      { emoji: "😭", q: "Please… oru chinna piece mattum 🥺", sub: "Illana inga ukkaandhu azhuven 😭", no: "Sari, tharuven 😌" },
     ],
-    // after a few No-s she finally gives it
-    thanksAfterNo: { emoji: "😂", q: "Ha! Kadaisila kuduthutta… Thank you {name} madam 💖", sub: "Ivlo build up ku apram kidacha piece, romba special 😄" },
     thanks: { emoji: "🥹", q: "Thank you {name} madam… 💖", sub: "Un kaiyaala first piece kudu enaku… idhuvae enakku periya gift mathiri 💗" },
   },
 

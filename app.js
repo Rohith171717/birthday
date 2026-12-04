@@ -379,9 +379,9 @@ async function pieceYes() {
   if (LOG.piece == null) LOG.piece = pieceNos;
   audio.chime();
   $("pieceBtns").classList.add("hidden");
-  setPiece(pieceNos && CONFIG.piece.thanksAfterNo ? CONFIG.piece.thanksAfterNo : CONFIG.piece.thanks);
+  setPiece(CONFIG.piece.thanks);
   confetti.hearts(40);
-  await wait(pieceNos ? 3400 : 2600);
+  await wait(2300);
   $("piecePop").classList.add("closing");
   await wait(300);
   $("piecePop").classList.add("hidden");
@@ -394,7 +394,7 @@ $("pieceYes").addEventListener("click", pieceYes);
 $("pieceNo").addEventListener("click", async () => {
   const S = CONFIG.piece.noStages || [];
   if (pieceBusy) return;
-  if (pieceStage >= S.length - 1) return pieceYes(); // last stage: "Sari sari, tharuven" (not counted as a No)
+  if (pieceStage >= S.length - 1) return pieceYes(); // last stage: "Sari, tharuven" (not counted as a No in the mail)
   pieceNos++;
   pieceBusy = true;
   audio.sad();
