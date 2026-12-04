@@ -42,8 +42,12 @@ export const CONFIG = {
     no: "Tara maatten 😄",
     noStages: [
       { emoji: "😤", q: "Ennadhu?! Tara maattiya? 😤", sub: "Birthday girl oru cake kuda thara maattiya? Half piece aavadhu kudu 🥺", no: "Mudiyaadhu 😄" },
-      { emoji: "😭", q: "Please… oru chinna piece mattum 🥺", sub: "Illana inga ukkaandhu azhuven 😭", no: "Sari, tharuven 😌" },
+      { emoji: "😭", q: "Please… oru chinna piece mattum 🥺", sub: "Illana inga ukkaandhu azhuven 😭", no: "Azhu, paravaala 😂" },
+      { emoji: "🐍", q: "Snake nu sariyaa dhaan peru vechirukken 🐍", sub: "Seri deal: en birthday ku unakku 2 piece tharen 🤝", no: "Appavum mudiyaadhu 😄" },
+      { emoji: "🥲", q: "Sari, cake full ah nee ye saapidu…", sub: "Naan inga paathukitte irukken 🥲", no: "Sari sari, tharuven 😌" },
     ],
+    // after a few No-s she finally gives it
+    thanksAfterNo: { emoji: "😂", q: "Ha! Kadaisila kuduthutta… Thank you {name} madam 💖", sub: "Ivlo build up ku apram kidacha piece, romba special 😄" },
     thanks: { emoji: "🥹", q: "Thank you {name} madam… 💖", sub: "Un kaiyaala first piece kudu enaku… idhuvae enakku periya gift mathiri 💗" },
   },
 
@@ -52,13 +56,13 @@ export const CONFIG = {
   love: [
     { emoji: "🥺", q: "Do you love me? Unmaiya mattum sollu! 😂", sub: "Sorry, adhu kadaisi kelvi illa… IDHU dhaan real final kelvi 😏" },
     { emoji: "😳", q: "Ennadhu, No va?! 😳", sub: "Kai thavari click aayiduchu nu theriyum… innoru thadavai yosi 🥺" },
-    { emoji: "😢", q: "{nick}, olunga yosichu sollu!", sub: "Paaru, Yes button evlo periya aagiduchu 😂" },
+    { emoji: "😢", q: "Snake, olunga yosichu sollu!", sub: "Paaru, Yes button evlo perusa aagiruchu nu 😂" },
     { emoji: "😏", q: "Sari, No va click pannu paappom!", sub: "Mudinja pidi 😄" },
   ],
   // the No button says these while it runs away
   noLabels: ["Pakka va? 🤨", "Sure ah? 😏", "Yosi 🤔", "Venaam 😭", "Please 🥺", "Tired 😩"],
   // little bubbles left behind where the No button was
-  taunts: ["Hehe 😄", "Pidi paappom 😂", "Too slow 🐢", "Nope 🙅‍♀️", "Aiyo 🤭", "Innum try pannu 😆", "Mudiyaadhu 😄"],
+  taunts: ["Confirm ah No va? 😄", "No na sollura? Again itha pidi paappom 😂", "Too slow snake 🐢", "Nope 🙅‍♀️", "Aiyo 🤭", "Innum try pannu 😆", "Mudiyaadhu 😄"],
   loveYes: { emoji: "🥰", q: "I know rii {nick}, unakku enna pidikkum nu theriyum 😊", sub: "" },
 
   // ── Funny questions (Tanglish) ──────────────────────────────
