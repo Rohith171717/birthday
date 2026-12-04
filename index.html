@@ -8,7 +8,7 @@
   <title>Happy Birthday 🎂</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
@@ -25,7 +25,7 @@
   <!-- 01 — Intro -->
   <section id="intro" class="scene active">
     <div class="top-text">
-      <span class="pill">A VERY IMPORTANT ANNOUNCEMENT 📢</span>
+      <span class="pill">🎉 It's your special day 🎉</span>
       <h1>Hey, <span class="accent nick"></span> 🎂</h1>
       <p id="introLine" class="sub typed"></p>
     </div>
@@ -50,14 +50,20 @@
 
   <!-- 03 — Quiz -->
   <section id="quiz" class="scene page">
-    <div class="panel" id="quizPanel">
-      <div class="dots" id="quizDots"></div>
-      <span class="pill" id="quizCount"></span>
+    <div class="panel quiz-card" id="quizPanel">
+      <div class="q-head">
+        <div class="q-emoji" id="quizEmoji">💘</div>
+        <div class="q-meta">
+          <span id="quizCount"></span>
+          <div class="q-bar"><i id="quizBar"></i></div>
+        </div>
+      </div>
       <h2 id="quizQ"></h2>
       <div class="answers" id="quizA"></div>
     </div>
-    <div class="panel hidden" id="quizResult">
-      <span class="pill">QUIZ RESULT 🏆</span>
+    <div class="panel result-card hidden" id="quizResult">
+      <div class="badge" id="resBadge">🏆</div>
+      <span class="pill">Quiz result</span>
       <h2 id="resTitle"></h2>
       <p id="resText" class="big-p"></p>
       <ul id="resPicks" class="picks"></ul>
@@ -67,10 +73,17 @@
 
   <!-- 03b — Official birthday report -->
   <section id="report" class="scene page">
-    <div class="report">
+    <div class="report certificate">
+      <div class="stamp">OFFICIAL</div>
+      <p class="cert-kicker">Birthday Investigation Bureau 🔍</p>
       <h2>Official birthday report 📝</h2>
+      <p class="subject">Subject: <b class="her-name"></b> &nbsp;·&nbsp; a.k.a. <b class="nick-plain"></b></p>
       <p class="muted">After a very serious investigation, these are today's findings:</p>
       <div id="jokes" class="joke-grid"></div>
+      <div class="cert-foot">
+        <div class="sig"><span>Chief Inspector</span><b>✍️ Your favourite person</b></div>
+        <div class="approved">APPROVED ✔</div>
+      </div>
       <button id="toCard" class="btn glow">The actual surprise 💌</button>
     </div>
   </section>
@@ -90,7 +103,9 @@
       <div class="env-seal">❤</div>
     </div>
 
-    <div id="letter" class="letter hidden">
+    <article id="letter" class="letter hidden">
+      <div class="tape" aria-hidden="true"></div>
+      <p class="letter-kicker">for my <span class="nick-plain"></span> 💗</p>
       <h2 class="script">Happy Birthday, <span class="her-name"></span>!</h2>
       <div id="letterBody"></div>
       <p class="sign">— <span id="fromName"></span></p>
@@ -98,7 +113,7 @@
       <p id="surprise" class="surprise hidden"></p>
       <button id="againBtn" class="btn glow hidden">Play Again ❤️</button>
       <p class="footnote">Made with a little code, a lot of love, and questionable levels of cheesiness. 💞</p>
-    </div>
+    </article>
   </section>
 
   <script type="module" src="app.js"></script>

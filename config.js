@@ -21,7 +21,7 @@ export const CONFIG = {
   // The result at the end depends on which tag she picked most.
   quiz: [
     {
-      q: "Who is more romantic?",
+      emoji: "💘", q: "Who is more romantic?",
       a: [
         { t: "Me 😎", tag: "me" },
         { t: "Obviously you 😂", tag: "you" },
@@ -29,7 +29,7 @@ export const CONFIG = {
       ],
     },
     {
-      q: "Who gets angry first?",
+      emoji: "😤", q: "Who gets angry first?",
       a: [
         { t: "Me", tag: "me" },
         { t: "You", tag: "you" },
@@ -37,7 +37,7 @@ export const CONFIG = {
       ],
     },
     {
-      q: "Who says sorry first?",
+      emoji: "🙏", q: "Who says sorry first?",
       a: [
         { t: "Me, always!", tag: "me" },
         { t: "You (rare event)", tag: "you" },
@@ -45,7 +45,7 @@ export const CONFIG = {
       ],
     },
     {
-      q: "If I steal your food?",
+      emoji: "🍕", q: "If I steal your food?",
       a: [
         { t: "I'll forgive you", tag: "you" },
         { t: "I'll fight you", tag: "me" },
@@ -53,7 +53,7 @@ export const CONFIG = {
       ],
     },
     {
-      q: "How much do you love me?",
+      emoji: "💖", q: "How much do you love me?",
       a: [
         { t: "A little", tag: "me" },
         { t: "A lot", tag: "you" },
@@ -65,15 +65,18 @@ export const CONFIG = {
   // Result shown for the tag she picked most. {name} / {nick} become her name / nickname.
   results: {
     me: {
-      title: "Certified Queen 👑",
+      emoji: "👑",
+      title: "Certified Queen",
       text: "{nick}, you think you run this relationship… and honestly? You do. I just live here and bring snacks.",
     },
     you: {
-      title: "Too Sweet To Handle 🍯",
+      emoji: "🍯",
+      title: "Too Sweet To Handle",
       text: "{nick}, you gave me ALL the credit. Suspicious… but I'll take it. Love you more anyway.",
     },
     us: {
-      title: "Perfect Chaos Couple 💞",
+      emoji: "💞",
+      title: "Perfect Chaos Couple",
       text: "{nick}, we're equally dramatic, equally hungry and equally in love. Scientists are confused. I'm not.",
     },
   },

@@ -11,6 +11,7 @@ const fill = (s) => s.replaceAll("{name}", name).replaceAll("{nick}", nick);
 
 document.querySelectorAll(".her-name").forEach((el) => (el.textContent = name));
 document.querySelectorAll(".nick").forEach((el) => (el.textContent = nick + "!"));
+document.querySelectorAll(".nick-plain").forEach((el) => (el.textContent = nick));
 $("fromName").textContent = CONFIG.from;
 document.title = `Happy Birthday, ${name} 🎂`;
 
@@ -166,7 +167,6 @@ $("toQuiz").addEventListener("click", () => {
   qi = 0; picks = [];
   $("quizPanel").classList.remove("hidden", "out");
   $("quizResult").classList.add("hidden");
-  $("quizDots").innerHTML = CONFIG.quiz.map(() => "<i></i>").join("");
   show("quiz");
   renderQ();
 });
@@ -176,14 +176,15 @@ function renderQ() {
   const panel = $("quizPanel");
   panel.classList.remove("out");
   panel.style.animation = "none"; void panel.offsetWidth; panel.style.animation = "";
-  [...$("quizDots").children].forEach((d, i) => d.classList.toggle("on", i <= qi));
+  $("quizEmoji").textContent = q.emoji || "💗";
+  $("quizBar").style.width = ((qi + 1) / CONFIG.quiz.length) * 100 + "%";
   $("quizCount").textContent = `Question ${qi + 1} of ${CONFIG.quiz.length}`;
   $("quizQ").textContent = q.q;
   const box = $("quizA");
   box.innerHTML = "";
   q.a.forEach((ans, i) => {
     const b = document.createElement("button");
-    b.textContent = ans.t;
+    b.innerHTML = `<b>${"ABC"[i] || i + 1}</b><span>${esc(ans.t)}</span>`;
     b.style.animationDelay = 0.1 + i * 0.08 + "s";
     b.addEventListener("click", (e) => choose(ans, b, e), { once: true });
     box.appendChild(b);
@@ -211,9 +212,10 @@ function showResult() {
   const top = ["us", "you", "me"].reduce((a, b) => (count[b] > count[a] ? b : a));
   const res = CONFIG.results[top];
   $("quizPanel").classList.add("hidden");
+  $("resBadge").textContent = res.emoji || "🏆";
   $("resTitle").textContent = res.title;
   $("resText").textContent = fill(res.text);
-  $("resPicks").innerHTML = picks.map((p) => `<li>${esc(p.q)}<br><b>→ ${esc(p.a)}</b></li>`).join("");
+  $("resPicks").innerHTML = picks.map((p) => `<li>${esc(p.q)}<b>${esc(p.a)}</b></li>`).join("");
   $("quizResult").classList.remove("hidden");
   audio.chime();
   confetti.burst();
@@ -259,22 +261,26 @@ async function openEnvelope() {
 
   const body = $("letterBody");
   body.innerHTML = "";
-  const step = 1.1;
-  CONFIG.letter.forEach((t, i) => {
+  CONFIG.letter.forEach((t) => {
     const p = document.createElement("p");
     p.textContent = fill(t);
-    p.style.animationDelay = 0.6 + i * step + "s";
     body.appendChild(p);
   });
-  const done = 0.6 + CONFIG.letter.length * step;
-  document.querySelector(".sign").style.animationDelay = done + "s";
-  ["moreBtn", "surprise", "againBtn"].forEach((id) => $(id).classList.add("hidden"));
-  $("letter").classList.remove("hidden");
-  $("letter").scrollTop = 0;
-  confetti.hearts(45);
-  heartRate = 450;
-  await wait((done + 0.8) * 1000);
   $("moreBtn").classList.remove("hidden");
+  ["surprise", "againBtn"].forEach((id) => $(id).classList.add("hidden"));
+  $("letter").classList.remove("hidden");
+  $("card").scrollTop = 0;
+  // paragraphs fade in as they scroll into view (no empty gaps while reading)
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((en, i) => {
+      if (!en.isIntersecting) return;
+      setTimeout(() => en.target.classList.add("show"), i * 220);
+      io.unobserve(en.target);
+    });
+  }, { root: $("card"), threshold: 0.15 });
+  [...body.children].forEach((p) => io.observe(p));
+  confetti.hearts(18);
+  heartRate = 600;
   opening = false;
 }
 $("envelope").addEventListener("click", openEnvelope);
@@ -304,7 +310,7 @@ $("againBtn").addEventListener("click", () => {
 (async () => {
   // make sure the script font is ready before it is painted onto the cake
   try {
-    await Promise.race([document.fonts.load('120px "Great Vibes"'), wait(2500)]);
+    await Promise.race([document.fonts.load('120px "Pacifico"'), wait(2500)]);
   } catch {}
   try {
     cake = createCake($("three"), { name, nick, candles: CONFIG.candles });
