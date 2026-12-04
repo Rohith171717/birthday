@@ -39,7 +39,7 @@ export const CONFIG = {
     q: "First piece enakku tharuviya, thara maattiya? 🥺",
     sub: "Birthday girl kaiyaala first piece… adhu romba special",
     yes: "Tharuven 🥰",
-    no: "Tara maatten 😄",
+    no: "Thara mattan 😄",
     noStages: [
       { emoji: "😤", q: "Ennadhu?! Tara maattiya? 😤", sub: "Birthday girl oru cake kuda thara maattiya? Half piece aavadhu kudu 🥺", no: "Mudiyaadhu 😄" },
       { emoji: "😭", q: "Please… oru chinna piece mattum 🥺", sub: "Illana inga ukkaandhu azhuven 😭", no: "Sari, tharuven 😌" },
