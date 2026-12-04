@@ -1,0 +1,318 @@
+import { CONFIG } from "./config.js";
+import { createCake } from "./cake.js";
+import { createConfetti } from "./confetti.js";
+import * as audio from "./audio.js";
+
+const $ = (id) => document.getElementById(id);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const name = CONFIG.name;
+const nick = CONFIG.nick || name;
+const fill = (s) => s.replaceAll("{name}", name).replaceAll("{nick}", nick);
+
+document.querySelectorAll(".her-name").forEach((el) => (el.textContent = name));
+document.querySelectorAll(".nick").forEach((el) => (el.textContent = nick + "!"));
+$("fromName").textContent = CONFIG.from;
+document.title = `Happy Birthday, ${name} 🎂`;
+
+// ── Party flags along the top ─────────────────────────────────────
+(function bunting() {
+  const colors = ["#ff8fab", "#ffc75f", "#b9a7ff", "#8fdcc8", "#ff9db5", "#ffd6a5"];
+  const n = Math.max(9, Math.round(innerWidth / 52));
+  const box = $("bunting");
+  for (let i = 0; i < n; i++) {
+    const f = document.createElement("i");
+    const x = i / (n - 1);
+    f.style.setProperty("--c", colors[i % colors.length]);
+    f.style.setProperty("--sag", Math.round(Math.sin(Math.PI * x) * 18) + "px");
+    f.style.setProperty("--d", (i % 4) * 0.3 + "s");
+    box.appendChild(f);
+  }
+})();
+
+// ── Floating hearts in the background ─────────────────────────────
+const HEARTS = ["🎈", "💗", "🎀", "✨", "🎉", "🌸", "💕", "🧸"];
+let heartRate = 1100;
+(function spawn() {
+  const i = document.createElement("i");
+  i.textContent = HEARTS[(Math.random() * HEARTS.length) | 0];
+  i.style.left = Math.random() * 100 + "vw";
+  i.style.fontSize = 12 + Math.random() * 22 + "px";
+  i.style.animationDuration = 9 + Math.random() * 9 + "s";
+  i.style.setProperty("--dx", (Math.random() - 0.5) * 160 + "px");
+  i.style.setProperty("--r", (Math.random() - 0.5) * 80 + "deg");
+  i.style.setProperty("--o", 0.35 + Math.random() * 0.45);
+  i.addEventListener("animationend", () => i.remove());
+  $("hearts").appendChild(i);
+  setTimeout(spawn, heartRate * (0.6 + Math.random() * 0.8));
+})();
+
+const confetti = createConfetti($("confetti"));
+
+// ── Scene switching ───────────────────────────────────────────────
+let cake = null;
+function show(id) {
+  document.querySelectorAll(".scene").forEach((s) => s.classList.toggle("active", s.id === id));
+  const threeD = id === "intro" || id === "blow";
+  $("three").classList.toggle("off", !threeD);
+  if (cake) threeD ? cake.resume() : setTimeout(() => !$("three").classList.contains("off") || cake.pause(), 900);
+}
+
+async function typeInto(el, text, speed = 45) {
+  el.classList.remove("done");
+  el.textContent = "";
+  for (const ch of text) {
+    el.textContent += ch;
+    await wait(ch === "." ? speed * 4 : speed);
+  }
+  el.classList.add("done");
+}
+
+function setLine(el, text) {
+  el.classList.remove("fade-line");
+  void el.offsetWidth; // restart the animation
+  el.textContent = text;
+  el.classList.add("fade-line");
+}
+
+// ── Sound toggle ──────────────────────────────────────────────────
+$("sound").addEventListener("click", () => {
+  audio.init();
+  const m = audio.toggleMute();
+  $("sound").textContent = m ? "🔇" : "🔊";
+  $("sound").setAttribute("aria-label", m ? "Unmute music" : "Mute music");
+});
+
+// ── 01 Intro ──────────────────────────────────────────────────────
+async function intro() {
+  show("intro");
+  $("wishBtn").classList.add("hidden");
+  await typeInto($("introLine"), "Someone special deserves a magical birthday...");
+  $("wishBtn").classList.remove("hidden");
+}
+
+// ── 02 Blow the candles ───────────────────────────────────────────
+let mic = null, holding = false, blowLoop = 0, micAsk = null;
+
+$("wishBtn").addEventListener("click", async () => {
+  audio.init();
+  audio.chime();
+  if (!cake) { show("blow"); return allOut(); } // no 3D support: skip straight to the celebration
+  show("blow");
+  cake.setMode("blow");
+  ["micMeter", "holdBtn", "toQuiz"].forEach((id) => $(id).classList.add("hidden"));
+  setLine($("blowLine"), "Close your eyes and make a wish...");
+  $("blowSub").textContent = "🙈 take your time";
+
+  // ask for the microphone now, while she is wishing
+  micAsk = audio.startMic().then((m) => (mic = m)).catch(() => (mic = null));
+  await Promise.all([wait(4200), micAsk]);
+
+  setLine($("blowLine"), "Now blow the candles! 💨");
+  $("holdBtn").classList.remove("hidden");
+  if (mic) {
+    $("micMeter").classList.remove("hidden");
+    $("blowSub").textContent = "Blow towards your phone's microphone";
+    $("holdBtn").textContent = "Mic not working? Hold here & blow 💨";
+    $("holdBtn").style.fontSize = "14px";
+  } else {
+    $("blowSub").textContent = "Mic is off — no problem! Hold the button and blow 😄";
+    $("holdBtn").textContent = "Hold here & blow 💨";
+    $("holdBtn").style.fontSize = "";
+  }
+  runBlowLoop();
+});
+
+function runBlowLoop() {
+  cancelAnimationFrame(blowLoop);
+  const tick = () => {
+    const s = Math.max(mic ? mic.strength() : 0, holding ? 0.85 : 0);
+    cake.setBlow(s);
+    $("micMeter").firstElementChild.style.width = Math.round(s * 100) + "%";
+    blowLoop = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+const hold = (on) => (e) => {
+  e.preventDefault();
+  holding = on;
+  $("holdBtn").classList.toggle("pressed", on);
+};
+$("holdBtn").addEventListener("pointerdown", hold(true));
+["pointerup", "pointerleave", "pointercancel"].forEach((ev) => $("holdBtn").addEventListener(ev, hold(false)));
+$("holdBtn").addEventListener("contextmenu", (e) => e.preventDefault());
+
+async function allOut() {
+  cancelAnimationFrame(blowLoop);
+  holding = false;
+  if (mic) { mic.stop(); mic = null; }
+  ["micMeter", "holdBtn"].forEach((id) => $(id).classList.add("hidden"));
+  if (cake) { cake.setBlow(0); cake.celebrate(); }
+  confetti.burst();
+  setTimeout(() => confetti.burst(), 900);
+  audio.playBirthday();
+  heartRate = 350;
+  setLine($("blowLine"), "Yayyy! Your wish is on its way! ❤️");
+  $("blowSub").textContent = `Happy Birthday, ${name}! Love you, ${nick} 🎂`;
+  await wait(3800);
+  heartRate = 1100;
+  $("toQuiz").classList.remove("hidden");
+}
+
+// ── 03 Quiz ───────────────────────────────────────────────────────
+let qi = 0, picks = [];
+$("toQuiz").addEventListener("click", () => {
+  audio.pop();
+  qi = 0; picks = [];
+  $("quizPanel").classList.remove("hidden", "out");
+  $("quizResult").classList.add("hidden");
+  $("quizDots").innerHTML = CONFIG.quiz.map(() => "<i></i>").join("");
+  show("quiz");
+  renderQ();
+});
+
+function renderQ() {
+  const q = CONFIG.quiz[qi];
+  const panel = $("quizPanel");
+  panel.classList.remove("out");
+  panel.style.animation = "none"; void panel.offsetWidth; panel.style.animation = "";
+  [...$("quizDots").children].forEach((d, i) => d.classList.toggle("on", i <= qi));
+  $("quizCount").textContent = `Question ${qi + 1} of ${CONFIG.quiz.length}`;
+  $("quizQ").textContent = q.q;
+  const box = $("quizA");
+  box.innerHTML = "";
+  q.a.forEach((ans, i) => {
+    const b = document.createElement("button");
+    b.textContent = ans.t;
+    b.style.animationDelay = 0.1 + i * 0.08 + "s";
+    b.addEventListener("click", (e) => choose(ans, b, e), { once: true });
+    box.appendChild(b);
+  });
+}
+
+async function choose(ans, btn, e) {
+  if (btn.parentElement.querySelector(".picked")) return;
+  audio.pop();
+  [...btn.parentElement.children].forEach((b) => b.classList.add(b === btn ? "picked" : "dim"));
+  const r = btn.getBoundingClientRect();
+  confetti.pop(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
+  picks.push({ q: CONFIG.quiz[qi].q, a: ans.t, tag: ans.tag });
+  await wait(750);
+  $("quizPanel").classList.add("out");
+  await wait(330);
+  qi++;
+  if (qi < CONFIG.quiz.length) renderQ();
+  else showResult();
+}
+
+function showResult() {
+  const count = { me: 0, you: 0, us: 0 };
+  picks.forEach((p) => count[p.tag]++);
+  const top = ["us", "you", "me"].reduce((a, b) => (count[b] > count[a] ? b : a));
+  const res = CONFIG.results[top];
+  $("quizPanel").classList.add("hidden");
+  $("resTitle").textContent = res.title;
+  $("resText").textContent = fill(res.text);
+  $("resPicks").innerHTML = picks.map((p) => `<li>${esc(p.q)}<br><b>→ ${esc(p.a)}</b></li>`).join("");
+  $("quizResult").classList.remove("hidden");
+  audio.chime();
+  confetti.burst();
+}
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+// ── 03b Official birthday report ──────────────────────────────────
+$("toReport").addEventListener("click", () => {
+  audio.pop();
+  $("jokes").innerHTML = "";
+  (CONFIG.report || []).forEach((j, i) => {
+    const d = document.createElement("div");
+    d.className = "joke";
+    d.style.animationDelay = 0.3 + i * 0.35 + "s";
+    d.innerHTML = `<b>${esc(j.big)}</b><p>${esc(fill(j.text))}</p>`;
+    $("jokes").appendChild(d);
+  });
+  show("report");
+});
+
+// ── 04 Final card ─────────────────────────────────────────────────
+$("toCard").addEventListener("click", () => {
+  audio.pop();
+  audio.startAmbient();
+  $("envelope").className = "envelope";
+  $("envelope").classList.remove("hidden");
+  $("envHint").classList.remove("hidden");
+  $("letter").classList.add("hidden");
+  show("card");
+});
+
+let opening = false;
+async function openEnvelope() {
+  if (opening) return;
+  opening = true;
+  audio.chime();
+  $("envHint").classList.add("hidden");
+  $("envelope").classList.add("open");
+  await wait(1600);
+  $("envelope").classList.add("gone");
+  await wait(550);
+  $("envelope").classList.add("hidden");
+
+  const body = $("letterBody");
+  body.innerHTML = "";
+  const step = 1.1;
+  CONFIG.letter.forEach((t, i) => {
+    const p = document.createElement("p");
+    p.textContent = fill(t);
+    p.style.animationDelay = 0.6 + i * step + "s";
+    body.appendChild(p);
+  });
+  const done = 0.6 + CONFIG.letter.length * step;
+  document.querySelector(".sign").style.animationDelay = done + "s";
+  ["moreBtn", "surprise", "againBtn"].forEach((id) => $(id).classList.add("hidden"));
+  $("letter").classList.remove("hidden");
+  $("letter").scrollTop = 0;
+  confetti.hearts(45);
+  heartRate = 450;
+  await wait((done + 0.8) * 1000);
+  $("moreBtn").classList.remove("hidden");
+  opening = false;
+}
+$("envelope").addEventListener("click", openEnvelope);
+$("envelope").addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && openEnvelope());
+
+$("moreBtn").addEventListener("click", async () => {
+  $("moreBtn").classList.add("hidden");
+  $("surprise").textContent = fill(CONFIG.finalSurprise);
+  $("surprise").classList.remove("hidden");
+  audio.chime();
+  confetti.burst();
+  confetti.hearts(60);
+  await wait(1800);
+  $("againBtn").classList.remove("hidden");
+  $("againBtn").scrollIntoView({ behavior: "smooth", block: "end" });
+});
+
+$("againBtn").addEventListener("click", () => {
+  audio.stopAmbient();
+  audio.pop();
+  heartRate = 1100;
+  if (cake) cake.reset();
+  intro();
+});
+
+// ── Boot ──────────────────────────────────────────────────────────
+(async () => {
+  // make sure the script font is ready before it is painted onto the cake
+  try {
+    await Promise.race([document.fonts.load('120px "Great Vibes"'), wait(2500)]);
+  } catch {}
+  try {
+    cake = createCake($("three"), { name, nick, candles: CONFIG.candles });
+    cake.onAllOut(allOut);
+    cake.resume();
+  } catch (err) {
+    console.error(err);
+    $("three").classList.add("off");
+  }
+  intro();
+})();

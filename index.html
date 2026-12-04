@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ff6b91" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Happy Birthday 🎂</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+  <!-- Ambient layers -->
+  <div id="sky" aria-hidden="true"></div>
+  <div id="bunting" aria-hidden="true"></div>
+  <div id="hearts" aria-hidden="true"></div>
+  <canvas id="three" aria-label="3D birthday cake. Drag to spin it."></canvas>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <button id="sound" class="icon-btn" aria-label="Mute music" title="Music on/off">🔊</button>
+
+  <!-- 01 — Intro -->
+  <section id="intro" class="scene active">
+    <div class="top-text">
+      <span class="pill">A VERY IMPORTANT ANNOUNCEMENT 📢</span>
+      <h1>Hey, <span class="accent nick"></span> 🎂</h1>
+      <p id="introLine" class="sub typed"></p>
+    </div>
+    <div class="bottom-ui">
+      <p class="hint">👆 Drag the cake to spin it</p>
+      <button id="wishBtn" class="btn glow">Make a Wish ✨</button>
+    </div>
+  </section>
+
+  <!-- 02 — Blow the candles -->
+  <section id="blow" class="scene">
+    <div class="top-text">
+      <h2 id="blowLine" class="fade-line"></h2>
+      <p id="blowSub" class="sub"></p>
+    </div>
+    <div class="bottom-ui">
+      <div id="micMeter" class="meter hidden"><span></span></div>
+      <button id="holdBtn" class="btn ghost hidden">Hold here &amp; blow 💨</button>
+      <button id="toQuiz" class="btn glow hidden">A little quiz for you 😜</button>
+    </div>
+  </section>
+
+  <!-- 03 — Quiz -->
+  <section id="quiz" class="scene page">
+    <div class="panel" id="quizPanel">
+      <div class="dots" id="quizDots"></div>
+      <span class="pill" id="quizCount"></span>
+      <h2 id="quizQ"></h2>
+      <div class="answers" id="quizA"></div>
+    </div>
+    <div class="panel hidden" id="quizResult">
+      <span class="pill">QUIZ RESULT 🏆</span>
+      <h2 id="resTitle"></h2>
+      <p id="resText" class="big-p"></p>
+      <ul id="resPicks" class="picks"></ul>
+      <button id="toReport" class="btn glow">Official birthday report 📝</button>
+    </div>
+  </section>
+
+  <!-- 03b — Official birthday report -->
+  <section id="report" class="scene page">
+    <div class="report">
+      <h2>Official birthday report 📝</h2>
+      <p class="muted">After a very serious investigation, these are today's findings:</p>
+      <div id="jokes" class="joke-grid"></div>
+      <button id="toCard" class="btn glow">The actual surprise 💌</button>
+    </div>
+  </section>
+
+  <!-- 04 — Final card -->
+  <section id="card" class="scene page">
+    <div id="envHint">
+      <span class="pill">THE ACTUAL SURPRISE 💌</span>
+      <h2 class="card-title">A letter for you</h2>
+      <p class="tap-hint">tap the envelope 💗</p>
+    </div>
+    <div id="envelope" class="envelope" role="button" tabindex="0" aria-label="Open the envelope">
+      <div class="env-back"></div>
+      <div class="env-letter"><span>💌</span></div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="env-seal">❤</div>
+    </div>
+
+    <div id="letter" class="letter hidden">
+      <h2 class="script">Happy Birthday, <span class="her-name"></span>!</h2>
+      <div id="letterBody"></div>
+      <p class="sign">— <span id="fromName"></span></p>
+      <button id="moreBtn" class="btn ghost hidden">One more thing… ✨</button>
+      <p id="surprise" class="surprise hidden"></p>
+      <button id="againBtn" class="btn glow hidden">Play Again ❤️</button>
+      <p class="footnote">Made with a little code, a lot of love, and questionable levels of cheesiness. 💞</p>
+    </div>
+  </section>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
