@@ -140,6 +140,7 @@ h2 { font-size: clamp(24px, 5.6vw, 36px); line-height: 1.2; font-weight: 800; }
 /* quiz */
 .q-head { display: flex; align-items: center; gap: 14px; text-align: left; margin-bottom: 18px; }
 .q-emoji {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
   width: 62px; height: 62px; flex: none; border-radius: 20px; display: grid; place-items: center; font-size: 32px;
   background: linear-gradient(145deg, #ffe1ea, #fff1e2); box-shadow: inset 0 0 0 1px #ffd0dc;
   animation: wobble 2.4s ease-in-out infinite;
@@ -169,6 +170,7 @@ h2 { font-size: clamp(24px, 5.6vw, 36px); line-height: 1.2; font-weight: 800; }
 /* result */
 .result-card { padding-top: 54px; margin-top: 40px; }
 .badge {
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
   position: absolute; top: -40px; left: 50%; transform: translateX(-50%);
   width: 84px; height: 84px; border-radius: 50%; display: grid; place-items: center; font-size: 42px;
   background: linear-gradient(145deg, #ffd36b, #ffb347); border: 5px solid #fff; box-shadow: 0 10px 24px #e0a32c55;
@@ -279,6 +281,77 @@ h2 { font-size: clamp(24px, 5.6vw, 36px); line-height: 1.2; font-weight: 800; }
   animation: popIn .6s cubic-bezier(.2, 1.5, .4, 1) both;
 }
 .footnote { text-align: center; color: #9b7485; font-size: 13px; margin: 18px 0 0; }
+
+/* ── Bow & arrow ────────────────────────────────────────────── */
+.full-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#arrow { pointer-events: auto; }
+#arrow .top-text { position: relative; z-index: 3; pointer-events: none; }
+#bowCanvas { z-index: 2; touch-action: none; cursor: grab; }
+.target {
+  position: absolute; left: 50%; top: 40%; width: min(34vw, 150px); aspect-ratio: 100 / 92; z-index: 1;
+  transform: translate(-50%, -50%); filter: drop-shadow(0 10px 30px #f0457c88);
+  animation: beatT 1.3s ease-in-out infinite;
+}
+.target svg { width: 100%; height: 100%; display: block; }
+.target::before {
+  content: ""; position: absolute; inset: -60%; border-radius: 50%; z-index: -1;
+  background: radial-gradient(circle, #ff7aa255, transparent 65%);
+}
+@keyframes beatT { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 15% { transform: translate(-50%, -50%) scale(1.12); } 30% { transform: translate(-50%, -50%) scale(1); } 45% { transform: translate(-50%, -50%) scale(1.07); } }
+.target.hit { animation: hitT .6s ease; }
+@keyframes hitT { 0% { transform: translate(-50%, -50%) scale(1); } 30% { transform: translate(-50%, -50%) scale(1.25) rotate(-6deg); } 60% { transform: translate(-50%, -50%) scale(.95) rotate(4deg); } 100% { transform: translate(-50%, -50%) scale(1.05); } }
+.bloom {
+  position: absolute; z-index: 4; width: 40px; height: 40px; border-radius: 50%; pointer-events: none;
+  left: var(--x, 50%); top: var(--y, 40%); transform: translate(-50%, -50%) scale(0);
+  background: radial-gradient(circle, #ff5c93, #e0246a 60%, #b3124f);
+}
+.bloom.go { transition: transform 1.1s cubic-bezier(.6, 0, .3, 1); transform: translate(-50%, -50%) scale(90); }
+
+/* ── Big magenta "Happy Birthday" ───────────────────────────── */
+.hb {
+  justify-content: center; gap: 6px; z-index: 12;
+  background: radial-gradient(120% 90% at 50% 40%, #ff4f8b, #d81b60 55%, #9c0f45);
+}
+.hb-small { margin: 0; color: #ffe1ec; font-family: "Playfair Display", serif; font-style: italic; font-size: 18px; letter-spacing: .08em; opacity: 0; animation: fadeUp 1s ease .3s forwards; }
+.hb-title {
+  margin: 0; color: #fff; font-family: "Playfair Display", serif; font-weight: 900; letter-spacing: -.01em;
+  font-size: clamp(64px, 17vw, 160px); line-height: .95; text-shadow: 0 10px 40px #7a0a3466;
+}
+.hb-title span { display: inline-block; opacity: 0; transform: translateY(40px) scale(.6); animation: letterIn .6s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+@keyframes letterIn { to { opacity: 1; transform: none; } }
+.hb-swash { width: min(300px, 70vw); height: 30px; }
+.hb-swash path { fill: none; stroke: #ffd36b; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 340; stroke-dashoffset: 340; animation: draw 1.2s ease 2s forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+/* ── Heart tree ─────────────────────────────────────────────── */
+.tree-scene { background: linear-gradient(160deg, #fff6ef, #ffe6ee 60%, #ffd9e4); z-index: 11; justify-content: flex-end; }
+.tree-text { position: relative; z-index: 2; max-width: 520px; margin-bottom: 4vh; }
+.once { margin: 0; font-size: 13px; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); font-weight: 600; opacity: 0; animation: fadeUp 1s ease 4.2s forwards; }
+.tree-hb { font-family: var(--script); font-weight: 400; letter-spacing: 0; color: var(--accent); font-size: clamp(46px, 11vw, 78px); line-height: 1.25; opacity: 0; animation: fadeUp 1.1s ease 4.6s forwards; }
+.tree-name { margin: 0 0 18px; font-family: var(--script); color: var(--deep); font-size: clamp(24px, 6vw, 34px); opacity: 0; animation: fadeUp 1.1s ease 5.2s forwards; }
+.tree-scene .btn { pointer-events: auto; }
+@media (min-aspect-ratio: 9/10) {
+  .tree-scene { justify-content: center; align-items: flex-start; padding-left: 7vw; }
+  .tree-text { text-align: left; margin: 0; max-width: 46vw; }
+}
+
+/* ── Do you love me? ────────────────────────────────────────── */
+.love-card { text-align: center; padding-top: 30px; }
+.sticker {
+  width: 132px; height: 132px; margin: 0 auto 14px; border-radius: 34px; display: grid; place-items: center; font-size: 78px;
+  font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  background: linear-gradient(145deg, #fff1f5, #ffe3ec); box-shadow: inset 0 0 0 1px #ffd0dc, 0 12px 26px #e85a8422;
+  animation: bob 1.8s ease-in-out infinite;
+}
+.sticker.swap { animation: swap .5s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes bob { 50% { transform: translateY(-6px) rotate(-4deg); } }
+@keyframes swap { from { transform: scale(.4) rotate(-20deg); } to { transform: none; } }
+.love-card h2 { min-height: 1.2em; }
+.love-btns { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 22px; flex-wrap: wrap; min-height: 64px; }
+#yesBtn { transition: transform .25s cubic-bezier(.2, 1.6, .4, 1); }
+#noBtn.runaway { position: fixed; z-index: 70; margin: 0; transition: left .25s ease, top .25s ease; animation: none; }
+#love .btn.glow { margin-top: 20px; }
+body:not(:has(#love.active)) > #noBtn { display: none; }
 
 @media (max-width: 600px) {
   .joke-grid { grid-template-columns: 1fr; }

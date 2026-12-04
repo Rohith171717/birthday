@@ -2,6 +2,7 @@ import { CONFIG } from "./config.js";
 import { createCake } from "./cake.js";
 import { createConfetti } from "./confetti.js";
 import * as audio from "./audio.js";
+import { createArrowScene, createTree } from "./scenes.js";
 
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -100,7 +101,7 @@ $("wishBtn").addEventListener("click", async () => {
   if (!cake) { show("blow"); return allOut(); } // no 3D support: skip straight to the celebration
   show("blow");
   cake.setMode("blow");
-  ["micMeter", "holdBtn", "toQuiz"].forEach((id) => $(id).classList.add("hidden"));
+  ["micMeter", "holdBtn", "toArrow"].forEach((id) => $(id).classList.add("hidden"));
   setLine($("blowLine"), "Close your eyes and make a wish...");
   $("blowSub").textContent = "🙈 take your time";
 
@@ -157,8 +158,155 @@ async function allOut() {
   $("blowSub").textContent = `Happy Birthday, ${name}! Love you, ${nick} 🎂`;
   await wait(3800);
   heartRate = 1100;
-  $("toQuiz").classList.remove("hidden");
+  $("toArrow").classList.remove("hidden");
 }
+
+// ── 02b Shoot the heart with the arrow ────────────────────────────
+const arrowScene = createArrowScene($("bowCanvas"), $("target"), {
+  onRelease: () => audio.whoosh(),
+  onMiss: () => {
+    $("arrowSub").textContent = "So close! Try again 😜";
+    setTimeout(() => arrowScene.retry(), 250);
+  },
+  onHit: async (hc) => {
+    audio.pop();
+    audio.chime();
+    $("target").classList.add("hit");
+    $("arrowSub").textContent = "Bullseye! 💘";
+    confetti.pop(hc.x, hc.y, 50);
+    await wait(900);
+    const bloom = $("bloom");
+    bloom.style.setProperty("--x", hc.x + "px");
+    bloom.style.setProperty("--y", hc.y + "px");
+    bloom.classList.add("go");
+    await wait(1150);
+    bigHappyBirthday();
+  },
+});
+
+$("toArrow").addEventListener("click", () => {
+  audio.pop();
+  $("arrowSub").textContent = "Pull the arrow back and let it go 🏹";
+  $("target").classList.remove("hit");
+  $("bloom").classList.remove("go");
+  arrowScene.reset();
+  show("arrow");
+  setTimeout(() => arrowScene.start(), 50);
+});
+
+// ── 02c Big magenta "Happy Birthday" ──────────────────────────────
+async function bigHappyBirthday() {
+  const title = $("hbTitle");
+  title.innerHTML = "";
+  let k = 0;
+  for (const word of ["Happy", "Birthday"]) {
+    const w = document.createElement("span");
+    w.style.display = "inline-block";
+    w.style.margin = "0 .12em";
+    for (const ch of word) {
+      const s = document.createElement("span");
+      s.textContent = ch;
+      s.style.animationDelay = 0.9 + k++ * 0.09 + "s";
+      w.appendChild(s);
+    }
+    title.appendChild(w);
+  }
+  show("hb");
+  arrowScene.stop();
+  await wait(4300);
+  heartTree();
+}
+
+// ── 02d Heart tree: "Once again Happy Birthday, my lovely Sneka madam" ─
+const tree = createTree($("treeCanvas"));
+async function heartTree() {
+  $("treeName").textContent = fill(CONFIG.treeLine || "my lovely {name} 💗");
+  $("toLove").classList.add("hidden");
+  // restart the text animations
+  document.querySelectorAll(".tree-text > *").forEach((el) => { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; });
+  show("tree");
+  tree.start();
+  audio.playBirthday();
+  await wait(6500);
+  $("toLove").classList.remove("hidden");
+}
+
+// ── 02e "Do you love me?" ─────────────────────────────────────────
+let stage = 0, dodges = 0, lastDodge = 0, noIsYes = false;
+const lastStage = () => stage >= CONFIG.love.length - 1;
+function setLove({ emoji, q, sub }) {
+  const st = $("loveEmoji");
+  st.textContent = emoji;
+  st.classList.remove("swap"); void st.offsetWidth; st.classList.add("swap");
+  $("loveQ").textContent = fill(q);
+  $("loveSub").textContent = fill(sub || "");
+}
+function resetLove() {
+  stage = 0; dodges = 0; noIsYes = false;
+  const no = $("noBtn");
+  no.classList.remove("runaway");
+  no.style.left = no.style.top = "";
+  no.textContent = "No 🙄";
+  $("loveBtns").appendChild(no); // back inside the card
+  $("yesBtn").style.transform = "";
+  $("loveBtns").classList.remove("hidden");
+  $("toQuiz").classList.add("hidden");
+  setLove(CONFIG.love[0]);
+}
+$("toLove").addEventListener("click", () => {
+  audio.pop();
+  tree.stop();
+  resetLove();
+  show("love");
+});
+function sayYes() {
+  audio.chime();
+  $("loveBtns").classList.add("hidden");
+  const no = $("noBtn");
+  no.classList.remove("runaway");
+  $("loveBtns").appendChild(no);
+  setLove(CONFIG.loveYes);
+  confetti.burst();
+  confetti.hearts(50);
+  setTimeout(() => $("toQuiz").classList.remove("hidden"), 1200);
+}
+function dodge() {
+  const no = $("noBtn"), yes = $("yesBtn").getBoundingClientRect();
+  dodges++;
+  lastDodge = performance.now();
+  // move it to <body> so "fixed" means the whole screen, not the card
+  if (no.parentElement !== document.body) document.body.appendChild(no);
+  no.classList.add("runaway");
+  const w = no.offsetWidth, h = no.offsetHeight;
+  let x = 0, y = 0;
+  for (let i = 0; i < 12; i++) {
+    x = 12 + Math.random() * Math.max(10, innerWidth - w - 24);
+    y = 70 + Math.random() * Math.max(10, innerHeight - h - 100);
+    const overlapsYes = x < yes.right + 12 && x + w > yes.left - 12 && y < yes.bottom + 12 && y + h > yes.top - 12;
+    if (!overlapsYes) break;
+  }
+  no.style.left = x + "px";
+  no.style.top = y + "px";
+  $("yesBtn").style.transform = `scale(${Math.min(1.6, 1 + dodges * 0.08)})`;
+  if (dodges >= 7 && !noIsYes) {
+    noIsYes = true;
+    no.textContent = "Okay fine, Yes 💖";
+  }
+}
+$("yesBtn").addEventListener("click", sayYes);
+$("noBtn").addEventListener("click", () => {
+  if (noIsYes) return sayYes();
+  if (performance.now() - lastDodge < 400) return;
+  audio.pop();
+  if (!lastStage()) {
+    stage++;
+    setLove(CONFIG.love[stage]);
+    $("yesBtn").style.transform = `scale(${1 + stage * 0.1})`;
+  } else dodge();
+});
+// on the last stage the No button runs away before it can be pressed
+$("noBtn").addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && lastStage() && !noIsYes) dodge(); });
+$("noBtn").addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && lastStage() && !noIsYes) { e.preventDefault(); dodge(); } });
 
 // ── 03 Quiz ───────────────────────────────────────────────────────
 let qi = 0, picks = [];
@@ -303,6 +451,9 @@ $("againBtn").addEventListener("click", () => {
   audio.pop();
   heartRate = 1100;
   if (cake) cake.reset();
+  arrowScene.reset();
+  tree.stop();
+  resetLove();
   intro();
 });
 

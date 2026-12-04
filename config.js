@@ -15,6 +15,18 @@ export const CONFIG = {
   // How many candles on the cake (1–12 looks best).
   candles: 5,
 
+  // ── After the cake: the big "once again" wish under the heart tree ──
+  treeLine: "my lovely {name} madam 💗",
+
+  // ── "Do you love me?" – every No brings the next stage; on the last one the No button runs away ──
+  love: [
+    { emoji: "🥺", q: "Do you love me?", sub: "Choose wisely…" },
+    { emoji: "😳", q: "Please think again!", sub: "Are you sure? Look at my face 🥺" },
+    { emoji: "😢", q: "Think once again, {nick}!", sub: "One more chance… choose properly 😤" },
+    { emoji: "😭", q: "{name} madam, please say yes!", sub: "The No button is tired now 😂" },
+  ],
+  loveYes: { emoji: "🥰", q: "I knew it! You love me a lot 🥰", sub: "Same here, {nick}. Always. 💗" },
+
   // ── Quiz ────────────────────────────────────────────────────
   // Every answer has a "tag": "me" = she picks herself,
   // "you" = she picks you, "us" = the cute / funny option.

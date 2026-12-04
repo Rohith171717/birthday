@@ -86,6 +86,25 @@ export function pop() {
   o.start(t); o.stop(t + 0.2);
 }
 
+// Arrow release: a short filtered-noise swoosh
+export function whoosh() {
+  if (!ctx) return;
+  const t = ctx.currentTime, len = 0.45;
+  const buf = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  const f = ctx.createBiquadFilter();
+  f.type = "bandpass"; f.Q.value = 1.2;
+  f.frequency.setValueAtTime(600, t);
+  f.frequency.exponentialRampToValueAtTime(3200, t + len);
+  const g = ctx.createGain();
+  g.gain.value = 0.5;
+  src.connect(f).connect(g).connect(master);
+  src.start(t);
+}
+
 // "Happy Birthday to You" (public domain), music box + pads
 export function playBirthday() {
   if (!ctx) return 0;

@@ -8,7 +8,7 @@
   <title>Happy Birthday 🎂</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Playfair+Display:wght@700;900&family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
@@ -44,6 +44,53 @@
     <div class="bottom-ui">
       <div id="micMeter" class="meter hidden"><span></span></div>
       <button id="holdBtn" class="btn ghost hidden">Hold here &amp; blow 💨</button>
+      <button id="toArrow" class="btn glow hidden">A little something for you 💌</button>
+    </div>
+  </section>
+
+  <!-- 02b — Shoot the heart -->
+  <section id="arrow" class="scene">
+    <div class="top-text">
+      <span class="pill">a little something for you 💌</span>
+      <p id="arrowSub" class="sub">Pull the arrow back and let it go 🏹</p>
+    </div>
+    <div id="target" class="target" aria-hidden="true">
+      <svg viewBox="0 0 100 92"><defs><radialGradient id="hg" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ff9cbc"/><stop offset=".55" stop-color="#f0457c"/><stop offset="1" stop-color="#b8124d"/></radialGradient></defs>
+        <path fill="url(#hg)" d="M50 88 C20 66 2 48 2 28 C2 13 13 2 27 2 C37 2 45 8 50 16 C55 8 63 2 73 2 C87 2 98 13 98 28 C98 48 80 66 50 88Z"/>
+        <ellipse cx="30" cy="22" rx="10" ry="6" fill="#fff" opacity=".45" transform="rotate(-30 30 22)"/></svg>
+    </div>
+    <canvas id="bowCanvas" class="full-canvas" aria-label="Bow and arrow. Pull back and release to shoot the heart."></canvas>
+    <div id="bloom" class="bloom"></div>
+  </section>
+
+  <!-- 02c — Big Happy Birthday -->
+  <section id="hb" class="scene hb">
+    <p class="hb-small">make a wish…</p>
+    <h1 class="hb-title" id="hbTitle"></h1>
+    <svg class="hb-swash" viewBox="0 0 300 30" aria-hidden="true"><path d="M5 18 C60 4 110 30 160 16 S250 6 295 14"/></svg>
+  </section>
+
+  <!-- 02d — Heart tree -->
+  <section id="tree" class="scene tree-scene">
+    <canvas id="treeCanvas" class="full-canvas" aria-hidden="true"></canvas>
+    <div class="tree-text">
+      <p class="once">Once again</p>
+      <h2 class="tree-hb">Happy Birthday</h2>
+      <p class="tree-name" id="treeName"></p>
+      <button id="toLove" class="btn glow hidden">One question for you 🥺</button>
+    </div>
+  </section>
+
+  <!-- 02e — Do you love me? -->
+  <section id="love" class="scene page">
+    <div class="panel love-card" id="loveCard">
+      <div class="sticker" id="loveEmoji">🥺</div>
+      <h2 id="loveQ"></h2>
+      <p class="muted" id="loveSub"></p>
+      <div class="love-btns" id="loveBtns">
+        <button id="yesBtn" class="btn">Yes 💖</button>
+        <button id="noBtn" class="btn ghost">No 🙄</button>
+      </div>
       <button id="toQuiz" class="btn glow hidden">A little quiz for you 😜</button>
     </div>
   </section>
