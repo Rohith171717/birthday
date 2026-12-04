@@ -274,7 +274,7 @@ async function allOut() {
   audio.playBirthday();
   heartRate = 350;
   setLine($("blowLine"), "Yayyy! Un wish kandippa nadakkum! ❤️");
-  $("blowSub").textContent = `Happy Birthday, ${name}! Love you, ${nick} 🎂`;
+  $("blowSub").textContent = `Happy Birthday, ${name}! 🎂`;
   await wait(3800);
   heartRate = 1100;
   if (!cake) return $("toArrow").classList.remove("hidden");
@@ -645,14 +645,11 @@ function renderMeter(q, box) {
 }
 
 function showResult() {
-  const count = { me: 0, you: 0, us: 0 };
-  picks.forEach((p) => count[p.tag]++);
-  const top = ["us", "you", "me"].reduce((a, b) => (count[b] > count[a] ? b : a));
-  const res = CONFIG.results[top];
+  const res = CONFIG.result;
   $("quizPanel").classList.add("hidden");
   $("resBadge").textContent = res.emoji || "🏆";
   $("resTitle").textContent = res.title;
-  $("resText").textContent = fill(res.text);
+  $("resText").classList.add("hidden");
   $("resHeart").textContent = fill(CONFIG.resultHeart || "");
   $("resSorry").textContent = fill(CONFIG.resultSorry || "");
   $("resSorry").classList.toggle("hidden", !CONFIG.resultSorry);

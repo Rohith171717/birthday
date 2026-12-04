@@ -55,7 +55,7 @@ export const CONFIG = {
   noLabels: ["Pakka-va? 🤨", "Sure-a? 😏", "Yosi 🤔", "Venaam 😭", "Please 🥺", "Tired 😩"],
   // little bubbles left behind where the No button was
   taunts: ["Hehe 😜", "Pidi paappom 😂", "Too slow 🐢", "Nope 🙅‍♀️", "Aiyo 🤭", "Innum try pannu 😆", "Mudiyaadhu 😝"],
-  loveYes: { emoji: "🥰", q: "Theriyum! Unakku enna pidikkum-nu 💗", sub: "Naanum thaan {nick}, eppovume 💗" },
+  loveYes: { emoji: "🥰", q: "Theriyum! Unakku enna pidikkum-nu 💗", sub: "" },
 
   // ── Funny questions (Tanglish) ──────────────────────────────
   // tag: "me" = she picks herself, "you" = she picks you, "us" = the cute option (decides the result)
@@ -111,25 +111,10 @@ export const CONFIG = {
 
   // Result shown for the tag she picked most. {name} / {nick} become her name / nickname.
   // text = the opening line for that result; resultHeart + resultSorry are added under every result.
-  results: {
-    me: {
-      emoji: "😜",
-      title: "Kalaai Best Friend",
-      text: "{nick}, nee kalaaichaalum, sanda pottaalum… nee thaan en best friend 😂",
-    },
-    you: {
-      emoji: "🥰",
-      title: "En Ellamae Nee Thaan",
-      text: "{nick}, un ella answer-layum naan irukken… en life-la nee irukka maadhiriyae 💗",
-    },
-    us: {
-      emoji: "💞",
-      title: "Best Friend + Best Partner",
-      text: "{nick}, un answers ellam paartha… naama rendu perum eppavum oru semma team-nu theriyudhu 💞",
-    },
-  },
-  resultHeart: "Intha konja varushama nee enakku ellamae-va irundhirukka… nalla friend-a, nalla partner-a, eppavum en kooda irundha. Enakku kidaicha best friend nee thaan {nick}. Unna naan eppavum maraka maatten 💗",
-  resultSorry: "Naan kovathula edhaachu sonnirundha… adhu kovathula sonnadhu mattum thaan, manasula irundhu sonnadhu illa. Naan edhaachu thappu pannirundha, sorry {nick} 🥺🙏",
+  // Quiz result: the same card for every answer
+  result: { emoji: "💞", title: "Best Friend + Best Partner" },
+  resultHeart: "Intha konja varushama nee enakku ellamae-va irundhirukka… nalla friend-a, eppavum en kooda irundha. Enakku kidaicha best friend nee thaan {name}… naan unna eppavum maraka maatten 💗",
+  resultSorry: "Naan kovathula edhaachu solli irundha… adhu kovathula sonnadhu mattum thaan, manasula irundhu sonnadhu illa. Naan edhaachu thappu pannirundha, sorry ellathukum 🥺🙏",
 
   // ── Official birthday report (big number + finding) ─────────
   report: [
