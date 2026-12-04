@@ -22,8 +22,43 @@
 
   <button id="sound" class="icon-btn" aria-label="Mute music" title="Music on/off">🔊</button>
 
+  <!-- 00 — Lock: tell my birthday -->
+  <section id="gate" class="scene page active">
+    <div class="panel gate-card">
+      <div class="sticker" id="gateEmoji">🔐</div>
+      <span class="pill">Oru chinna test 😏</span>
+      <h2>En birthday date-a sollu…</h2>
+      <p class="muted">apo dhaan un birthday gift-a kaatuven 🎁</p>
+      <div class="date-pick">
+        <label><span>Date</span><select id="gDay" aria-label="Day"></select></label>
+        <label><span>Maasam</span><select id="gMonth" aria-label="Month"></select></label>
+      </div>
+      <button id="gateBtn" class="btn glow">Check pannu 🔍</button>
+      <p id="gateMsg" class="react hidden" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- 00b — Countdown to her birthday -->
+  <section id="countdown" class="scene page">
+    <div class="panel cd-card">
+      <div class="gift" aria-hidden="true"><div class="lid"></div><div class="box"></div><div class="ribbon"></div></div>
+      <span class="pill">Advance Happy Birthday 🎂</span>
+      <h2 class="cd-title"><span class="her-name"></span> madam 💗</h2>
+      <p class="cd-msg" id="cdMsg"></p>
+      <div class="cd-grid">
+        <div><b id="cdD">00</b><span>Naal</span></div>
+        <div><b id="cdH">00</b><span>Mani</span></div>
+        <div><b id="cdM">00</b><span>Nimisham</span></div>
+        <div><b id="cdS">00</b><span>Second</span></div>
+      </div>
+      <p class="cd-date" id="cdDate"></p>
+      <button id="openGift" class="btn glow hidden">Un gift-a open pannu 🎁</button>
+      <button id="skipBtn" class="skip hidden">Skip ⏭ (testing mattum)</button>
+    </div>
+  </section>
+
   <!-- 01 — Intro -->
-  <section id="intro" class="scene active">
+  <section id="intro" class="scene">
     <div class="top-text">
       <span class="pill">🎉 It's your special day 🎉</span>
       <h1>Hey, <span class="accent nick"></span> 🎂</h1>

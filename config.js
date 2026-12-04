@@ -12,6 +12,16 @@ export const CONFIG = {
   // How you sign the letter.
   from: "Your favourite troublemaker",
 
+  // ── Opening lock: she must tell YOUR birthday (day + month) ──
+  myBirthday: { day: 0, month: 0 }, // TODO: your birthday, e.g. { day: 14, month: 3 } for 14 March
+
+  // ── Countdown to HER birthday (India time) ──
+  herBirthday: "2026-12-31T00:00:00+05:30", // TODO: her birthday, midnight
+  countdownMsg: "Marakkaama intha countdown mudiyumbodhu inga vandhu paaru… unakkaga oru gift vechirukken 🎁",
+
+  // Testing only: shows a Skip button on the countdown. Set to false before she sees it.
+  showSkip: true,
+
   // How many candles on the cake (1–12 looks best).
   candles: 5,
 
@@ -62,22 +72,6 @@ export const CONFIG = {
       ],
     },
     {
-      emoji: "😤", q: "Yaaru first kovapaduva?",
-      a: [
-        { t: "Naan thaan 🙋‍♀️", tag: "me", react: "Unmaiya othukittadhukku oru chocolate 🍫" },
-        { t: "Nee thaan 👉", tag: "you", react: "Naan kovapadala… konjam sound jaasthi, avlo thaan 😂" },
-        { t: "Battery low aana rendu perum 😂", tag: "us", react: "100% correct. Charger-ae namma peace-maker 🔌" },
-      ],
-    },
-    {
-      emoji: "🍕", q: "Naan un food-a thirudina?",
-      a: [
-        { t: "Mannichuduven 🥺", tag: "you", react: "Appo daily thiruduven, ok-va? 😋" },
-        { t: "Sanda poduven 😤", tag: "me", react: "Food-kku sanda… ennakku illa, food-kku 😂" },
-        { t: "Adutha thadavai unnodadha naan thiruduven 😏", tag: "us", react: "Perfect couple = food thieves 🍟" },
-      ],
-    },
-    {
       emoji: "🎁", q: "Unakku gift venuma illa naan venuma?",
       a: [
         { t: "Gift thaan 🎁", tag: "me", react: "Sari gift tharen… aana naan free-a pack-la varuven 😎" },
@@ -86,7 +80,7 @@ export const CONFIG = {
       ],
     },
     {
-      emoji: "🤔", q: "Kadaisiya oru kelvi… naan unakku Special Person-ah illa saadharana Person-ah? 😂❤️",
+      emoji: "🤔", q: "Kadaisiya oru kelvi… na unakku Special Person-ah illa saadharana Person-ah? 😂❤️",
       a: [
         { t: "Special Person ❤️", tag: "us", react: "Correct answer! 100 marks 💯" },
         { t: "Saadharana Person 😏", tag: "me", retry: true, react: "Wrong answer! Thirumba sollu 😤" },

@@ -84,6 +84,98 @@ $("sound").addEventListener("click", () => {
   $("sound").setAttribute("aria-label", m ? "Unmute music" : "Mute music");
 });
 
+// ── 00 Lock: she must tell MY birthday ────────────────────────────
+// The Skip buttons show only on a "?test" link, so the link she gets never has them.
+const testing = CONFIG.showSkip && new URLSearchParams(location.search).has("test");
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+{
+  const d = $("gDay"), m = $("gMonth");
+  d.innerHTML = '<option value="0">--</option>' + Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
+  m.innerHTML = '<option value="0">-- Maasam --</option>' + MONTHS.map((x, i) => `<option value="${i + 1}">${x}</option>`).join("");
+}
+const WRONG = [
+  "Thappu! 😤 En birthday kuda theriyaadha?",
+  "Again thappu… naan romba hurt aayitten 💔",
+  "Seriously? 🙄 Yosichu sollu",
+  "Ithu yaaroda birthday? Unga ex-oda-va? 😒",
+];
+let gateTries = 0, gateDone = false;
+
+function gateSay(text, ok = false) {
+  const el = $("gateMsg");
+  el.classList.remove("hidden", "ok");
+  el.classList.toggle("ok", ok);
+  setLine(el, text);
+}
+
+$("gateBtn").addEventListener("click", async () => {
+  if (gateDone) return;
+  audio.init();
+  const day = +$("gDay").value, month = +$("gMonth").value;
+  if (!day || !month) return gateSay("Date-um maasamum select pannu first 🙄");
+  const me = CONFIG.myBirthday;
+  if (day === me.day && month === me.month) {
+    gateDone = true;
+    audio.chime();
+    confetti.hearts(30);
+    $("gateEmoji").textContent = "🥳";
+    gateSay("Paravaala, kandupidichutta! It's ok 😌", true);
+    await wait(2600);
+    startCountdown();
+    return;
+  }
+  gateTries++;
+  audio.pop();
+  const card = document.querySelector(".gate-card");
+  card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+  $("gateEmoji").textContent = "😤";
+  let msg = WRONG[(gateTries - 1) % WRONG.length];
+  if (month === me.month) msg = "Maasam correct-u, date thappu! 😏 Innum konjam yosi";
+  else if (day === me.day) msg = "Date correct-u, maasam thappu! 😏 Almost…";
+  else if (gateTries >= 4) msg += ` (Hint: ${MONTHS[me.month - 1]} maasam 🤫)`;
+  gateSay(msg);
+});
+
+// ── 00b Countdown to her birthday ─────────────────────────────────
+let cdTimer = 0;
+const pad2 = (n) => String(n).padStart(2, "0");
+function startCountdown() {
+  show("countdown");
+  $("cdMsg").textContent = CONFIG.countdownMsg;
+  const target = new Date(CONFIG.herBirthday);
+  $("cdDate").textContent = "🎂 " + target.toLocaleString("en-IN", { day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" });
+  $("skipBtn").classList.toggle("hidden", !testing);
+  const tick = () => {
+    const left = Math.max(0, target - Date.now());
+    const s = Math.floor(left / 1000);
+    $("cdD").textContent = pad2(Math.floor(s / 86400));
+    $("cdH").textContent = pad2(Math.floor(s / 3600) % 24);
+    $("cdM").textContent = pad2(Math.floor(s / 60) % 60);
+    $("cdS").textContent = pad2(s % 60);
+    if (left === 0) {
+      clearInterval(cdTimer);
+      if ($("openGift").classList.contains("hidden")) {
+        $("openGift").classList.remove("hidden");
+        $("skipBtn").classList.add("hidden");
+        audio.chime();
+        confetti.burst();
+      }
+    }
+  };
+  clearInterval(cdTimer);
+  tick();
+  cdTimer = setInterval(tick, 1000);
+}
+
+function openGift() {
+  clearInterval(cdTimer);
+  audio.init();
+  audio.pop();
+  intro();
+}
+$("openGift").addEventListener("click", openGift);
+$("skipBtn").addEventListener("click", openGift);
+
 // ── 01 Intro ──────────────────────────────────────────────────────
 async function intro() {
   show("intro");
@@ -546,5 +638,13 @@ $("againBtn").addEventListener("click", () => {
     console.error(err);
     $("three").classList.add("off");
   }
-  intro();
+  show("gate");
+  if (testing) {
+    // testing link: a Skip on the lock too
+    const b = document.createElement("button");
+    b.className = "skip";
+    b.textContent = "Skip ⏭ (testing mattum)";
+    b.addEventListener("click", () => { audio.init(); gateDone = true; startCountdown(); });
+    document.querySelector(".gate-card").append(b);
+  }
 })();
