@@ -67,7 +67,7 @@ export const CONFIG = {
       a: [
         { t: "Aamaa, obviously 😎", tag: "you", react: "Theriyum theriyum, sumaa confirm panninen 😌" },
         { t: "Konjam doubt-u 🤔", tag: "me", react: "Doubt-ah?! Birthday-nu paakama sanda poduven 😤" },
-        { t: "Favourite illa… ore person nee thaan ❤️", tag: "us", react: "Aiyo, vetkam varudhu 🙈" },
+        { t: "Favourite illa… ore person nee thaan ❤️", tag: "us", react: "Aiyo, Thanks 🙈" },
       ],
     },
     {
@@ -87,7 +87,7 @@ export const CONFIG = {
       emoji: "🎂", q: "Un Birthday wish-la naan irukkena?",
       a: [
         { t: "Aamaa, first wish-ae nee thaan 🥰", tag: "us", react: "Ayyo, cha… thank you 🥹" },
-        { t: "Illa, wish-la biryani thaan 🍗", tag: "me", react: "Biryani-kku naan second place-ah? 😭" },
+        { t: "Illa, wish-la ni ila", tag: "me", react: "Edhu, wish la na ila ya? 😭" },
         { t: "Secret! Sonna wish nadakkaadhu 🤫", tag: "you", react: "Sari sari, aana kandippa naan thaan irupen 😏" },
       ],
     },
@@ -104,29 +104,32 @@ export const CONFIG = {
       a: [
         { t: "Special Person ❤️", tag: "us", react: "Correct answer! 100 marks 💯" },
         { t: "Saadharana Person 😏", tag: "me", retry: true, react: "Wrong answer! Thirumba sollu 😤" },
-        { t: "Romba romba Special, ithu kooda theriyaadha? 🙄", tag: "you", react: "Theriyum, sumaa kettu sandhosa pattukitten 😌" },
+        { t: "Romba romba Special? 🙄", tag: "you", react: "Unmaiya va? 🥹" },
       ],
     },
   ],
 
   // Result shown for the tag she picked most. {name} / {nick} become her name / nickname.
+  // text = the opening line for that result; resultHeart + resultSorry are added under every result.
   results: {
     me: {
       emoji: "😜",
-      title: "Kalaai Specialist",
-      text: "{nick}, ennaiyae kalaaichu sirikka vaikkura un style-ku naan eppavume fan dhaan 😂 Eppavum ippadiyae irunga, Sneka madam!",
+      title: "Kalaai Best Friend",
+      text: "{nick}, nee kalaaichaalum, sanda pottaalum… nee thaan en best friend 😂",
     },
     you: {
       emoji: "🥰",
-      title: "Sweet-ana Gundu",
-      text: "{nick}, un ella answer-layum naan dhaan irukken… ithukku mela enakku vera enna venum? Love you, Sneka madam 💗",
+      title: "En Ellamae Nee Thaan",
+      text: "{nick}, un ella answer-layum naan irukken… en life-la nee irukka maadhiriyae 💗",
     },
     us: {
       emoji: "💞",
-      title: "Made for Each Other",
-      text: "{nick}, un answers ellam paartha… naama rendu perum oru semma team-nu theriyudhu. Eppavum ippadiyae onna irupom 💗",
+      title: "Best Friend + Best Partner",
+      text: "{nick}, un answers ellam paartha… naama rendu perum eppavum oru semma team-nu theriyudhu 💞",
     },
   },
+  resultHeart: "Intha konja varushama nee enakku ellamae-va irundhirukka… nalla friend-a, nalla partner-a, eppavum en kooda irundha. Enakku kidaicha best friend nee thaan {nick}. Unna naan eppavum maraka maatten 💗",
+  resultSorry: "Naan kovathula edhaachu sonnirundha… adhu kovathula sonnadhu mattum thaan, manasula irundhu sonnadhu illa. Naan edhaachu thappu pannirundha, sorry {nick} 🥺🙏",
 
   // ── Official birthday report (big number + finding) ─────────
   report: [

@@ -653,6 +653,9 @@ function showResult() {
   $("resBadge").textContent = res.emoji || "🏆";
   $("resTitle").textContent = res.title;
   $("resText").textContent = fill(res.text);
+  $("resHeart").textContent = fill(CONFIG.resultHeart || "");
+  $("resSorry").textContent = fill(CONFIG.resultSorry || "");
+  $("resSorry").classList.toggle("hidden", !CONFIG.resultSorry);
   $("resPicks").innerHTML = picks.map((p) => `<li>${esc(p.q)}<b>${esc(p.a)}</b></li>`).join("");
   $("quizResult").classList.remove("hidden");
   audio.chime();
