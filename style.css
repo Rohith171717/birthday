@@ -229,6 +229,7 @@ h2 { font-size: clamp(24px, 5.6vw, 36px); line-height: 1.2; font-weight: 800; }
 }
 @keyframes stampIn { from { opacity: 0; transform: rotate(14deg) scale(2.4); } to { opacity: .85; transform: rotate(14deg) scale(1); } }
 .cert-kicker { margin: 0 0 6px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.cert-dept { display: inline-block; margin-top: 4px; font-size: 19px; letter-spacing: .06em; color: var(--ink); font-weight: 800; }
 .subject { margin: 10px 0 0; color: var(--ink); }
 .subject b { color: var(--accent); }
 .joke-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0 18px; }

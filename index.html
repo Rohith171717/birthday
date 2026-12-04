@@ -8,7 +8,8 @@
   <title>Happy Birthday 🎂</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Playfair+Display:wght@700;900&family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <!-- fonts load without holding up the first paint -->
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Playfair+Display:wght@700;900&family=Poppins:wght@400;500;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
   <link rel="stylesheet" href="style.css" />
   <script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
 </head>
@@ -28,8 +29,8 @@
       <div class="hero-band">
         <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <span class="g-pill">Oru kutty test 🎁</span>
-        <h2>En birthday date-a sollu…</h2>
-        <p class="g-sub">apo dhaan un birthday gift-a kaatuven 🎁</p>
+        <h2>En birthday date ah sollu correct ah…</h2>
+        <p class="g-sub">apo dhaan un birthday gift ah kaatuven 🎁</p>
       </div>
       <div class="badge-circle" aria-hidden="true">
         <span class="spark s1">✨</span><span class="spark s2">💗</span>
@@ -87,7 +88,7 @@
       </div>
       <p class="cd-date" id="cdDate"></p>
       <div class="cd-note"><p class="cd-msg" id="cdMsg"></p></div>
-      <button id="openGift" class="btn glow hidden">Un gift-a open pannu 🎁</button>
+      <button id="openGift" class="btn glow hidden">Un gift ah open pannu 🎁</button>
       <button id="skipBtn" class="skip hidden">Skip ⏭ (testing mattum)</button>
     </div>
   </section>
@@ -135,7 +136,7 @@
   <section id="arrow" class="scene">
     <div class="top-text">
       <span class="pill">Unakkaga oru chinna surprise 💌</span>
-      <p id="arrowSub" class="sub">Arrow-a pinnaadi izhuthu, heart-ku nera vidu 🏹</p>
+      <p id="arrowSub" class="sub">Arrow ah pinnaadi izhuthu, heart ku nera vidu 🏹</p>
     </div>
     <div id="target" class="target" aria-hidden="true">
       <svg viewBox="0 0 100 92"><defs><radialGradient id="hg" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#ff9cbc"/><stop offset=".55" stop-color="#f0457c"/><stop offset="1" stop-color="#b8124d"/></radialGradient></defs>
@@ -160,7 +161,7 @@
       <p class="once">Innoru thadavai</p>
       <h2 class="tree-hb">Happy Birthday</h2>
       <p class="tree-name" id="treeName"></p>
-      <button id="toLove" class="btn glow hidden">Konjam naan questions keakka vendiyathu irukku? 😜</button>
+      <button id="toLove" class="btn glow hidden">Konjam naan questions keakka vendiyathu irukku? 😄</button>
     </div>
   </section>
 
@@ -210,13 +211,13 @@
   <section id="report" class="scene page">
     <div class="report certificate">
       <div class="stamp">OFFICIAL</div>
-      <p class="cert-kicker">Birthday Investigation<br>Theni Police Department 🚓</p>
+      <p class="cert-kicker">Birthday Investigation<br><span class="cert-dept">Theni Police Department 🚓</span></p>
       <h2>Official birthday report 📝</h2>
       <p class="subject">Subject: <b class="her-name"></b> engira <b class="nick-plain"></b></p>
-      <p class="muted">After a very serious investigation, these are today's findings:</p>
+      <p class="muted">Romba serious ah investigate pannathula kandupidicha unmaigal:</p>
       <div id="jokes" class="joke-grid"></div>
       <div class="cert-foot">
-        <div class="sig"><span>Chief Inspector</span><b>✍️ Your favourite person</b></div>
+        <div class="sig"><span>Chief Inspector</span><b>✍️ Un best friend ❤️</b></div>
         <div class="approved">APPROVED ✔</div>
       </div>
       <button id="toCard" class="btn glow">The actual surprise 💌</button>

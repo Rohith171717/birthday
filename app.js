@@ -1,5 +1,4 @@
 import { CONFIG } from "./config.js";
-import { createCake } from "./cake.js";
 import { createConfetti } from "./confetti.js";
 import * as audio from "./audio.js";
 import { createArrowScene, createTree } from "./scenes.js";
@@ -157,7 +156,7 @@ const WRONG = [
   "Thappu! 😤 En birthday kuda theriyaadha?",
   "Again thappu… naan romba hurt aayitten 💔",
   "Seriously? 🙄 Yosichu sollu",
-  "Ithu yaaroda birthday? Unga annan-oda birthday date-ah? 😒",
+  "Ithu yaaroda birthday? Unga annan oda birthday date ah? 😒",
 ];
 let gateTries = 0, gateDone = false;
 
@@ -172,7 +171,7 @@ $("gateBtn").addEventListener("click", async () => {
   if (gateDone) return;
   audio.init();
   const day = selDay, month = selMonth;
-  if (!day || !month) return gateSay("Date-um month-um select pannu first 🙄");
+  if (!day || !month) return gateSay("Date um month um select pannu first 🙄");
   const me = CONFIG.myBirthday;
   if (day === me.day && month === me.month) {
     gateDone = true;
@@ -193,8 +192,8 @@ $("gateBtn").addEventListener("click", async () => {
   const lock = $("padlock");
   lock.classList.remove("nope"); void lock.offsetWidth; lock.classList.add("nope");
   let msg = WRONG[(gateTries - 1) % WRONG.length];
-  if (month === me.month) msg = "Month correct-u, date thappu! 😏 Innum konjam yosi";
-  else if (day === me.day) msg = "Date correct-u, month thappu! 😏 Almost…";
+  if (month === me.month) msg = "Month correctu, date thappu! 😏 Innum konjam yosi";
+  else if (day === me.day) msg = "Date correctu, month thappu! 😏 Almost…";
   else if (gateTries >= 4) msg += ` (Hint: ${MONTHS[me.month - 1]} month 🤫)`;
   gateSay(msg);
 });
@@ -271,9 +270,10 @@ $("skipBtn").addEventListener("click", openGift);
 
 // ── 01 Intro ──────────────────────────────────────────────────────
 async function intro() {
+  await cakeReady;
   show("intro");
   $("wishBtn").classList.add("hidden");
-  await typeInto($("introLine"), `En ${CONFIG.name}-kkaga oru special birthday ready pannirukken... ✨`);
+  await typeInto($("introLine"), `En ${CONFIG.name} kaaga oru special birthday ready pannirukken... ✨`);
   $("wishBtn").classList.remove("hidden");
 }
 
@@ -287,22 +287,22 @@ $("wishBtn").addEventListener("click", async () => {
   show("blow");
   cake.setMode("blow");
   ["micMeter", "holdBtn", "toArrow"].forEach((id) => $(id).classList.add("hidden"));
-  setLine($("blowLine"), "Eye-ah moodi oru wish pannu...");
-  $("blowSub").textContent = "🙈 Time eduthukko, avasaram illa";
+  setLine($("blowLine"), "Eye ah moodi oru wish pannu...");
+  $("blowSub").textContent = "😊 Time eduthukko, avasaram illa";
 
   // ask for the microphone now, while she is wishing
   micAsk = audio.startMic().then((m) => (mic = m)).catch(() => (mic = null));
   await Promise.all([wait(4200), micAsk]);
 
-  setLine($("blowLine"), `Ippo candles-a oodhu, ${CONFIG.name}! 💨`);
+  setLine($("blowLine"), `Ippo candles ah oodhu, ${CONFIG.name}! 💨`);
   $("holdBtn").classList.remove("hidden");
   if (mic) {
     $("micMeter").classList.remove("hidden");
-    $("blowSub").textContent = "Phone-ah mic pakkam vechu nalla oodhu 😤💨";
+    $("blowSub").textContent = "Phone ah mic pakkam vechu nalla oodhu 😤💨";
     $("holdBtn").textContent = "Mic work aagalaya? Itha pidichukittu oodhu 💨";
     $("holdBtn").style.fontSize = "14px";
   } else {
-    $("blowSub").textContent = "Mic off-ah irukku, paravaala! Button-a pidichukittu oodhu 😄";
+    $("blowSub").textContent = "Mic off ah irukku, paravaala! Button ah pidichukittu oodhu 😄";
     $("holdBtn").textContent = "Inga pidichukittu oodhu 💨";
     $("holdBtn").style.fontSize = "";
   }
@@ -387,7 +387,7 @@ async function pieceYes() {
   await wait(300);
   $("piecePop").classList.add("hidden");
   cake.giveSlice(() => confetti.hearts(30));
-  setLine($("blowLine"), "Cha, thank you rii, snake 💗");
+  setLine($("blowLine"), "Cha, Thank you rii, Snake 💗");
   await wait(1800);
   $("toArrow").classList.remove("hidden");
 }
@@ -414,14 +414,14 @@ $("pieceNo").addEventListener("click", async () => {
 const arrowScene = createArrowScene($("bowCanvas"), $("target"), {
   onRelease: () => audio.whoosh(),
   onMiss: () => {
-    $("arrowSub").textContent = "Konjam miss aayiduchu! Innoru thadavai try pannu 😜";
+    $("arrowSub").textContent = "Konjam miss aayiduchu! Innoru thadavai try pannu 😄";
     setTimeout(() => arrowScene.retry(), 250);
   },
   onHit: async (hc) => {
     audio.pop();
     audio.chime();
     $("target").classList.add("hit");
-    $("arrowSub").textContent = "Correct-a heart-la pattuchu! 💘";
+    $("arrowSub").textContent = "Correct ah heart la pattuchu! 💘";
     confetti.pop(hc.x, hc.y, 50);
     await wait(900);
     const bloom = $("bloom");
@@ -435,7 +435,7 @@ const arrowScene = createArrowScene($("bowCanvas"), $("target"), {
 
 $("toArrow").addEventListener("click", () => {
   audio.pop();
-  $("arrowSub").textContent = "Arrow-a pinnaadi izhuthu, heart-ku nera vidu 🏹";
+  $("arrowSub").textContent = "Arrow ah pinnaadi izhuthu, heart ku nera vidu 🏹";
   $("target").classList.remove("hit");
   $("bloom").classList.remove("go");
   arrowScene.reset();
@@ -558,7 +558,7 @@ function dodge() {
   no.style.scale = "";
   no.classList.remove("wiggle"); void no.offsetWidth; no.classList.add("wiggle");
   if (!noIsYes && L.length) no.textContent = L[(dodges - 1) % L.length];
-  if (dodges === 4) setLove({ emoji: "😭", q: "{name} madam, please Yes sollunga!", sub: "No button-ae tired aagiduchu 😂" });
+  if (dodges === 4) setLove({ emoji: "😭", q: "{name} madam, please Yes sollunga!", sub: "No button ae tired aagiduchu 😂" });
   if (dodges >= 7 && !noIsYes) {
     noIsYes = true;
     no.textContent = "Sari sari, Yes 💖";
@@ -625,6 +625,7 @@ function renderQ() {
   });
 }
 
+const readMs = (t) => Math.max(2600, 1100 + [...(t || "")].length * 55);
 function react(text) {
   const r = $("quizReact");
   r.textContent = fill(text);
@@ -653,7 +654,7 @@ async function choose(ans, btn, e) {
     // "wrong answer" – shake it off and let her pick again 😂
     btn.classList.add("wrong");
     (wrongPicks[qi] ||= []).push(fill(ans.t));
-    await wait(1500);
+    await wait(readMs(ans.react));
     all.forEach((b) => b.classList.remove("picked", "dim", "wrong"));
     btn.disabled = true;
     choosing = false;
@@ -662,7 +663,7 @@ async function choose(ans, btn, e) {
   confetti.pop(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
   picks.push({ q: fill(CONFIG.quiz[qi].q), a: fill(ans.t), tag: ans.tag });
   LOG.quiz.push({ q: fill(CONFIG.quiz[qi].q), a: fill(ans.t), wrong: wrongPicks[qi] || [] });
-  await wait(ans.react ? 1700 : 750);
+  await wait(ans.react ? readMs(fill(ans.react)) : 900);
   choosing = false;
   nextQ();
 }
@@ -711,7 +712,7 @@ function renderMeter(q, box) {
     picks.push({ q: fill(q.q), a: `Love meter: ${v}% 💘`, tag: v >= 90 ? "us" : v >= 60 ? "you" : "me" });
     LOG.quiz.push({ q: fill(q.q), a: `Love meter: ${v}%`, wrong: [] });
     $("lmLock").disabled = true;
-    await wait(v === 100 ? 1400 : 900);
+    await wait(2600);
     nextQ();
   }, { once: true });
 }
@@ -827,20 +828,29 @@ $("againBtn").addEventListener("click", () => {
 });
 
 // ── Boot ──────────────────────────────────────────────────────────
-(async () => {
+// The 3D cake needs three.js (the biggest file), so it loads in the background while she is on the lock page.
+let cakeReady = Promise.resolve();
+async function loadCake() {
+  const mod = import("./cake.js"); // start downloading straight away
+  mod.catch(() => {});
   // make sure the script font is ready before it is painted onto the cake
   try {
     await Promise.race([document.fonts.load('120px "Pacifico"'), wait(2500)]);
   } catch {}
   try {
+    const { createCake } = await mod;
     cake = createCake($("three"), { name, nick, candles: CONFIG.candles });
     cake.onAllOut(allOut);
     cake.resume();
+    show(document.querySelector(".scene.active")?.id || "gate"); // pauses it again unless the cake scene is showing
   } catch (err) {
     console.error(err);
     $("three").classList.add("off");
   }
+}
+(async () => {
   show("gate");
+  cakeReady = loadCake();
   if (testing) {
     // testing link: a Skip on the lock too
     const b = document.createElement("button");
