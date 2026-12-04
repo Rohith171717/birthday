@@ -391,8 +391,10 @@ h2 { font-size: clamp(24px, 5.6vw, 36px); line-height: 1.2; font-weight: 800; }
 @keyframes heartBeat { 30% { transform: scale(1.45); } 60% { transform: scale(.95); } }
 
 /* countdown */
-.cd-kicker { margin: 0; font-size: 12px; letter-spacing: .3em; text-transform: uppercase; font-weight: 700; opacity: .95; }
+.cd-kicker { margin: 0; font-size: 12px; letter-spacing: .3em; text-indent: .3em; text-transform: uppercase; font-weight: 700; opacity: .95; }
 .cd-title { position: relative; font-family: var(--script); font-weight: 400; letter-spacing: 0; color: #fff; font-size: clamp(38px, 9.5vw, 54px); margin: 8px 0 0; text-shadow: 0 4px 16px #7a0e3a40; }
+/* the heart hangs off the right edge so "Sneka madam" itself sits in the exact centre */
+.cd-title .cd-heart { position: absolute; white-space: nowrap; }
 .cd-float { position: absolute; font-size: 30px; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; animation: cdFloat 4s ease-in-out infinite; }
 .cd-float.f1 { left: 12px; top: 26px; }
 .cd-float.f2 { right: 18px; top: 34px; font-size: 26px; animation-delay: -1.2s; }
