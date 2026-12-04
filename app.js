@@ -88,11 +88,33 @@ $("sound").addEventListener("click", () => {
 // The Skip buttons show only on a "?test" link, so the link she gets never has them.
 const testing = CONFIG.showSkip && new URLSearchParams(location.search).has("test");
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-{
-  const d = $("gDay"), m = $("gMonth");
-  d.innerHTML = '<option value="0">--</option>' + Array.from({ length: 31 }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("");
-  m.innerHTML = '<option value="0">-- Maasam --</option>' + MONTHS.map((x, i) => `<option value="${i + 1}">${x}</option>`).join("");
+let selMonth = 0, selDay = 0;
+function pickChip(box, btn) {
+  box.querySelectorAll(".chip").forEach((c) => c.classList.toggle("on", c === btn));
+  audio.init();
+  audio.pop();
 }
+function renderDays() {
+  const max = selMonth ? new Date(2024, selMonth, 0).getDate() : 31; // 2024 = leap year, so 29 Feb is allowed
+  if (selDay > max) selDay = 0;
+  $("gDays").innerHTML = Array.from({ length: max }, (_, i) =>
+    `<button class="chip${i + 1 === selDay ? " on" : ""}" data-d="${i + 1}" aria-label="Date ${i + 1}">${i + 1}</button>`).join("");
+}
+$("gMonths").innerHTML = MONTHS.map((m, i) => `<button class="chip" data-m="${i + 1}" aria-label="${m}">${m.slice(0, 3)}</button>`).join("");
+$("gMonths").addEventListener("click", (e) => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  selMonth = +b.dataset.m;
+  pickChip($("gMonths"), b);
+  renderDays();
+});
+$("gDays").addEventListener("click", (e) => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  selDay = +b.dataset.d;
+  pickChip($("gDays"), b);
+});
+renderDays();
 const WRONG = [
   "Thappu! 😤 En birthday kuda theriyaadha?",
   "Again thappu… naan romba hurt aayitten 💔",
@@ -111,14 +133,15 @@ function gateSay(text, ok = false) {
 $("gateBtn").addEventListener("click", async () => {
   if (gateDone) return;
   audio.init();
-  const day = +$("gDay").value, month = +$("gMonth").value;
+  const day = selDay, month = selMonth;
   if (!day || !month) return gateSay("Date-um maasamum select pannu first 🙄");
   const me = CONFIG.myBirthday;
   if (day === me.day && month === me.month) {
     gateDone = true;
     audio.chime();
     confetti.hearts(30);
-    $("gateEmoji").textContent = "🥳";
+    $("padlock").classList.remove("nope");
+    $("padlock").classList.add("open");
     gateSay("Paravaala, kandupidichutta! It's ok 😌", true);
     await wait(2600);
     startCountdown();
@@ -128,7 +151,8 @@ $("gateBtn").addEventListener("click", async () => {
   audio.pop();
   const card = document.querySelector(".gate-card");
   card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
-  $("gateEmoji").textContent = "😤";
+  const lock = $("padlock");
+  lock.classList.remove("nope"); void lock.offsetWidth; lock.classList.add("nope");
   let msg = WRONG[(gateTries - 1) % WRONG.length];
   if (month === me.month) msg = "Maasam correct-u, date thappu! 😏 Innum konjam yosi";
   else if (day === me.day) msg = "Date correct-u, maasam thappu! 😏 Almost…";
@@ -153,11 +177,13 @@ async function syncClock() {
 }
 syncClock();
 const now = () => Date.now() + clockSkew;
-function setTile(el, v) {
+// number in the middle of a ring; the ring fills by `frac` (0–1)
+function setUnit(el, v, frac) {
+  const ring = el.parentElement;
+  ring.querySelector(".arc").style.strokeDashoffset = String(276.5 * (1 - Math.min(1, Math.max(0, frac))));
   if (el.textContent === v) return;
   el.textContent = v;
-  const tile = el.parentElement;
-  tile.classList.remove("tick"); void tile.offsetWidth; tile.classList.add("tick");
+  ring.classList.remove("tick"); void ring.offsetWidth; ring.classList.add("tick");
 }
 const pad2 = (n) => String(n).padStart(2, "0");
 function startCountdown() {
@@ -167,15 +193,16 @@ function startCountdown() {
   const IST = { timeZone: "Asia/Kolkata" };
   const day = target.toLocaleDateString("en-IN", { ...IST, day: "numeric", month: "long" });
   const time = target.toLocaleTimeString("en-IN", { ...IST, hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
-  $("cdDate").textContent = `📅 ${day} · ${time} (India time)`;
+  $("cdDate").textContent = `📅 ${day} · ${time}`;
   $("skipBtn").classList.toggle("hidden", !testing);
   const tick = () => {
     const left = Math.max(0, target - now());
     const s = Math.floor(left / 1000);
-    setTile($("cdD"), pad2(Math.floor(s / 86400)));
-    setTile($("cdH"), pad2(Math.floor(s / 3600) % 24));
-    setTile($("cdM"), pad2(Math.floor(s / 60) % 60));
-    setTile($("cdS"), pad2(s % 60));
+    const d = Math.floor(s / 86400), hh = Math.floor(s / 3600) % 24, mm = Math.floor(s / 60) % 60, ss = s % 60;
+    setUnit($("cdD"), pad2(d), d / 30);
+    setUnit($("cdH"), pad2(hh), hh / 24);
+    setUnit($("cdM"), pad2(mm), mm / 60);
+    setUnit($("cdS"), pad2(ss), ss / 60);
     if (left === 0) {
       clearInterval(cdTimer);
       if ($("openGift").classList.contains("hidden")) {

@@ -25,23 +25,37 @@
   <!-- 00 — Lock: tell my birthday -->
   <section id="gate" class="scene page active">
     <div class="panel gate-card">
-      <div class="sticker" id="gateEmoji">🔐</div>
-      <span class="pill">Oru kutty test 🎁</span>
-      <h2>En birthday date-a sollu…</h2>
-      <p class="muted">apo dhaan un birthday gift-a kaatuven 🎁</p>
-      <div class="date-pick">
-        <label><span>Date</span><select id="gDay" aria-label="Day"></select></label>
-        <label><span>Maasam</span><select id="gMonth" aria-label="Month"></select></label>
+      <div class="hero-band">
+        <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <span class="g-pill">Oru kutty test 🎁</span>
+        <h2>En birthday date-a sollu…</h2>
+        <p class="g-sub">apo dhaan un birthday gift-a kaatuven 🎁</p>
       </div>
-      <button id="gateBtn" class="btn glow">Check pannu 🔍</button>
-      <p id="gateMsg" class="react hidden" aria-live="polite"></p>
+      <div class="badge-circle" aria-hidden="true">
+        <span class="spark s1">✨</span><span class="spark s2">💗</span>
+        <div class="padlock" id="padlock"><div class="shackle"></div><div class="lock-body"><span>❤</span></div></div>
+      </div>
+      <div class="g-body">
+        <p class="g-step"><b>1</b>Maasam</p>
+        <div class="g-months" id="gMonths" role="group" aria-label="Maasam"></div>
+        <p class="g-step"><b>2</b>Date</p>
+        <div class="g-days" id="gDays" role="group" aria-label="Date"></div>
+        <button id="gateBtn" class="btn glow">Check pannu 🔍</button>
+        <p id="gateMsg" class="react hidden" aria-live="polite"></p>
+      </div>
     </div>
   </section>
 
   <!-- 00b — Countdown to her birthday -->
   <section id="countdown" class="scene page">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset=".5" stop-color="#ff6b91"/><stop offset="1" stop-color="#c2185b"/></linearGradient>
+      <linearGradient id="giftBox" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8db0"/><stop offset="1" stop-color="#e03b70"/></linearGradient>
+      <linearGradient id="giftLid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb0c8"/><stop offset="1" stop-color="#f0557f"/></linearGradient>
+    </defs></svg>
     <div class="panel cd-card">
-      <div class="cd-hero">
+      <div class="hero-band">
+        <div class="bulbs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         <span class="cd-float f1" aria-hidden="true">🎈</span>
         <span class="cd-float f2" aria-hidden="true">🎀</span>
         <span class="cd-float f3" aria-hidden="true">✨</span>
@@ -49,13 +63,27 @@
         <p class="cd-kicker">Advance Happy Birthday</p>
         <h2 class="cd-title"><span class="her-name"></span> madam 💗</h2>
       </div>
-      <div class="gift-badge" aria-hidden="true"><div class="gift"><div class="lid"></div><div class="box"></div><div class="ribbon"></div></div></div>
+      <div class="badge-circle" aria-hidden="true">
+        <span class="spark s1">✨</span><span class="spark s2">✨</span>
+        <svg class="gift" viewBox="0 0 120 120">
+          <rect x="20" y="58" width="80" height="52" rx="8" fill="url(#giftBox)"/>
+          <circle cx="36" cy="74" r="3.5" fill="#fff" opacity=".35"/><circle cx="84" cy="96" r="3.5" fill="#fff" opacity=".35"/><circle cx="38" cy="100" r="2.5" fill="#fff" opacity=".35"/><circle cx="86" cy="70" r="2.5" fill="#fff" opacity=".35"/>
+          <rect x="53" y="58" width="14" height="52" fill="#ffd36b"/>
+          <g class="lid">
+            <rect x="14" y="42" width="92" height="20" rx="6" fill="url(#giftLid)"/>
+            <rect x="53" y="42" width="14" height="20" fill="#ffc94d"/>
+            <path d="M60 42 C45 16 24 26 42 41 Z" fill="#ffd36b" stroke="#f0b429" stroke-width="2"/>
+            <path d="M60 42 C75 16 96 26 78 41 Z" fill="#ffd36b" stroke="#f0b429" stroke-width="2"/>
+            <circle cx="60" cy="41" r="7" fill="#ffc94d" stroke="#f0b429" stroke-width="2"/>
+          </g>
+        </svg>
+      </div>
       <p class="cd-left" id="cdLeft">Un gift open aaga innum…</p>
-      <div class="cd-grid">
-        <div class="cd-unit"><div class="tile"><b id="cdD">00</b></div><span>Naal</span></div>
-        <div class="cd-unit"><div class="tile"><b id="cdH">00</b></div><span>Mani</span></div>
-        <div class="cd-unit"><div class="tile"><b id="cdM">00</b></div><span>Nimisham</span></div>
-        <div class="cd-unit"><div class="tile"><b id="cdS">00</b></div><span>Second</span></div>
+      <div class="cd-rings">
+        <div class="ring" data-unit="D"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44"/></svg><b id="cdD">00</b><span>Naal</span></div>
+        <div class="ring" data-unit="H"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44"/></svg><b id="cdH">00</b><span>Mani</span></div>
+        <div class="ring" data-unit="M"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44"/></svg><b id="cdM">00</b><span>Nimisham</span></div>
+        <div class="ring" data-unit="S"><svg viewBox="0 0 100 100"><circle class="trk" cx="50" cy="50" r="44"/><circle class="arc" cx="50" cy="50" r="44"/></svg><b id="cdS">00</b><span>Second</span></div>
       </div>
       <p class="cd-date" id="cdDate"></p>
       <div class="cd-note"><p class="cd-msg" id="cdMsg"></p></div>
