@@ -15,7 +15,7 @@ document.querySelectorAll(".nick-plain").forEach((el) => (el.textContent = nick)
 $("fromName").textContent = CONFIG.from;
 document.title = `Happy Birthday, ${name} 🎂`;
 
-// ── Her answers: saved for the ?admin page (JSONBin, CONFIG.answers) and/or mailed (Web3Forms, CONFIG.notifyKey) ──
+// ── Her answers, mailed to you (Web3Forms, CONFIG.notifyKey) ──
 // Sent once when she opens the letter; if she leaves after the quiz without opening it, what she answered so far.
 const LOG = { start: new Date(), gate: [], piece: null, quiz: [], love: null, letter: false };
 const sentKinds = { partial: false, done: false };
@@ -35,29 +35,18 @@ function reportText(finished) {
   L.push(`💌 Opened the letter: ${LOG.letter ? "yes" : "no"}`);
   return L.join("\n");
 }
-function post(url, headers, body) {
-  try {
-    fetch(url, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) }).catch(() => {});
-  } catch {}
-}
 function sendReport(finished) {
   const kind = finished ? "done" : "partial";
-  if (sentKinds.done || sentKinds[kind] || !LOG.quiz.length) return;
+  if (sentKinds.done || sentKinds[kind] || !LOG.quiz.length || !CONFIG.notifyKey) return;
   sentKinds[kind] = true;
-  const A = CONFIG.answers || {};
-  if (A.accessKey && A.collectionId) {
-    const sent = new Date();
-    post("https://api.jsonbin.io/v3/b", {
-      "X-Access-Key": A.accessKey, "X-Collection-Id": A.collectionId, "X-Bin-Private": "true",
-      "X-Bin-Name": `${testing ? "TEST " : ""}${name} ${sent.toISOString().slice(0, 16)}${finished ? "" : " partial"}`,
-    }, { v: 1, name, finished, test: testing, start: LOG.start.toISOString(), sent: sent.toISOString(),
-         gate: LOG.gate, piece: LOG.piece, quiz: LOG.quiz, love: LOG.love, letter: LOG.letter });
-  }
   if (CONFIG.notifyKey) {
-    post("https://api.web3forms.com/submit", { Accept: "application/json" }, {
-      access_key: CONFIG.notifyKey, from_name: "Birthday site", message: reportText(finished),
-      subject: `${testing ? "[TEST] " : ""}🎂 ${name}'s birthday answers${finished ? "" : " (not finished yet)"}`,
-    });
+    // plain form data, like Web3Forms' own HTML form: no CORS preflight, so it also goes through while the page closes
+    const f = new FormData();
+    f.append("access_key", CONFIG.notifyKey);
+    f.append("from_name", "Birthday site");
+    f.append("subject", `${testing ? "[TEST] " : ""}🎂 ${name}'s birthday answers${finished ? "" : " (not finished yet)"}`);
+    f.append("message", reportText(finished));
+    try { fetch("https://api.web3forms.com/submit", { method: "POST", body: f, keepalive: true }).catch(() => {}); } catch {}
   }
 }
 addEventListener("pagehide", () => sendReport(false));
