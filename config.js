@@ -32,7 +32,7 @@ export const CONFIG = {
   // Each No goes to the next stage; on the last stage the No button says yes 😌
   piece: {
     emoji: "🍰",
-    q: "First piece enakku tharuviya, tara maattiya? 🥺",
+    q: "First piece enakku tharuviya, thara maattiya? 🥺",
     sub: "Birthday girl kaiyaala first piece… adhu romba special",
     yes: "Tharuven 🥰",
     no: "Tara maatten 😜",
@@ -55,7 +55,7 @@ export const CONFIG = {
   noLabels: ["Pakka-va? 🤨", "Sure-a? 😏", "Yosi 🤔", "Venaam 😭", "Please 🥺", "Tired 😩"],
   // little bubbles left behind where the No button was
   taunts: ["Hehe 😜", "Pidi paappom 😂", "Too slow 🐢", "Nope 🙅‍♀️", "Aiyo 🤭", "Innum try pannu 😆", "Mudiyaadhu 😝"],
-  loveYes: { emoji: "🥰", q: "Theriyum! Unakku enna pidikkum-nu 🥰", sub: "Naanum thaan {nick}, eppovume 💗" },
+  loveYes: { emoji: "🥰", q: "Theriyum! Unakku enna pidikkum-nu 💗", sub: "Naanum thaan {nick}, eppovume 💗" },
 
   // ── Funny questions (Tanglish) ──────────────────────────────
   // tag: "me" = she picks herself, "you" = she picks you, "us" = the cute option (decides the result)
@@ -141,7 +141,7 @@ export const CONFIG = {
   // ── Final card ──────────────────────────────────────────────
   // Each string is one paragraph of the love letter. {nick} becomes her nickname.
   letter: [
-    "Happy Birthday, my favourite person — my {nick}! ❤️",
+    "Happy Birthday, my girl {name} madam ❤️",
     "I hope this year brings you happiness, good health, big smiles and everything your heart is wishing for.",
     "Thank you for being you — for your smile, your silly moments, your little dramas and all the memories we keep making.",
     "I may not be perfect at expressing everything, but one thing is certain: you are very special to me. I want to keep making you smile, supporting your dreams and annoying you for many birthdays to come. 😜",
@@ -150,5 +150,5 @@ export const CONFIG = {
   ],
 
   // Shown after the letter, when she taps “One more thing…”.
-  finalSurprise: "P.S. Your birthday gift includes unlimited hugs. Terms and conditions: no expiry. 🤗",
+  finalSurprise: "Again, Happy Birthday 🤗",
 };

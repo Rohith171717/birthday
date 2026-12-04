@@ -207,7 +207,7 @@ $("skipBtn").addEventListener("click", openGift);
 async function intro() {
   show("intro");
   $("wishBtn").classList.add("hidden");
-  await typeInto($("introLine"), "En Gundu-kkaga oru magical birthday ready pannirukken... ✨");
+  await typeInto($("introLine"), `En ${CONFIG.name}-kkaga oru special birthday ready pannirukken... ✨`);
   $("wishBtn").classList.remove("hidden");
 }
 
@@ -221,19 +221,19 @@ $("wishBtn").addEventListener("click", async () => {
   show("blow");
   cake.setMode("blow");
   ["micMeter", "holdBtn", "toArrow"].forEach((id) => $(id).classList.add("hidden"));
-  setLine($("blowLine"), "Kannai moodi oru wish pannu...");
+  setLine($("blowLine"), "Eye-ah moodi oru wish pannu...");
   $("blowSub").textContent = "🙈 Time eduthukko, avasaram illa";
 
   // ask for the microphone now, while she is wishing
   micAsk = audio.startMic().then((m) => (mic = m)).catch(() => (mic = null));
   await Promise.all([wait(4200), micAsk]);
 
-  setLine($("blowLine"), "Ippo candles-a oodhu, Gundu! 💨");
+  setLine($("blowLine"), `Ippo candles-a oodhu, ${CONFIG.name}! 💨`);
   $("holdBtn").classList.remove("hidden");
   if (mic) {
     $("micMeter").classList.remove("hidden");
-    $("blowSub").textContent = "Phone mic pakkam vechu nalla oodhu 😤💨";
-    $("holdBtn").textContent = "Mic work aagalaya? Inga pidichukittu oodhu 💨";
+    $("blowSub").textContent = "Phone-ah mic pakkam vechu nalla oodhu 😤💨";
+    $("holdBtn").textContent = "Mic work aagalaya? Itha pidichukittu oodhu 💨";
     $("holdBtn").style.fontSize = "14px";
   } else {
     $("blowSub").textContent = "Mic off-ah irukku, paravaala! Button-a pidichukittu oodhu 😄";
@@ -320,7 +320,7 @@ async function pieceYes() {
   await wait(300);
   $("piecePop").classList.add("hidden");
   cake.giveSlice(() => confetti.hearts(30));
-  setLine($("blowLine"), "Yummy! 😋 Thank you, " + nick + " 💗");
+  setLine($("blowLine"), "Yummy! 😋 Thank you, " + CONFIG.name + " 💗");
   await wait(1800);
   $("toArrow").classList.remove("hidden");
 }
