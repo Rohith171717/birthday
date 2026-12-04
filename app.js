@@ -97,7 +97,7 @@ const WRONG = [
   "Thappu! 😤 En birthday kuda theriyaadha?",
   "Again thappu… naan romba hurt aayitten 💔",
   "Seriously? 🙄 Yosichu sollu",
-  "Ithu yaaroda birthday? Unga ex-oda-va? 😒",
+  "Ithu yaaroda birthday? Unga annan-oda birthday date-ah? 😒",
 ];
 let gateTries = 0, gateDone = false;
 
@@ -207,7 +207,7 @@ $("skipBtn").addEventListener("click", openGift);
 async function intro() {
   show("intro");
   $("wishBtn").classList.add("hidden");
-  await typeInto($("introLine"), "Someone special deserves a magical birthday...");
+  await typeInto($("introLine"), "En Gundu-kkaga oru magical birthday ready pannirukken... ✨");
   $("wishBtn").classList.remove("hidden");
 }
 
@@ -221,23 +221,23 @@ $("wishBtn").addEventListener("click", async () => {
   show("blow");
   cake.setMode("blow");
   ["micMeter", "holdBtn", "toArrow"].forEach((id) => $(id).classList.add("hidden"));
-  setLine($("blowLine"), "Close your eyes and make a wish...");
-  $("blowSub").textContent = "🙈 take your time";
+  setLine($("blowLine"), "Kannai moodi oru wish pannu...");
+  $("blowSub").textContent = "🙈 Time eduthukko, avasaram illa";
 
   // ask for the microphone now, while she is wishing
   micAsk = audio.startMic().then((m) => (mic = m)).catch(() => (mic = null));
   await Promise.all([wait(4200), micAsk]);
 
-  setLine($("blowLine"), "Now blow the candles! 💨");
+  setLine($("blowLine"), "Ippo candles-a oodhu, Gundu! 💨");
   $("holdBtn").classList.remove("hidden");
   if (mic) {
     $("micMeter").classList.remove("hidden");
-    $("blowSub").textContent = "Blow towards your phone's microphone";
-    $("holdBtn").textContent = "Mic not working? Hold here & blow 💨";
+    $("blowSub").textContent = "Phone mic pakkam vechu nalla oodhu 😤💨";
+    $("holdBtn").textContent = "Mic work aagalaya? Inga pidichukittu oodhu 💨";
     $("holdBtn").style.fontSize = "14px";
   } else {
-    $("blowSub").textContent = "Mic is off — no problem! Hold the button and blow 😄";
-    $("holdBtn").textContent = "Hold here & blow 💨";
+    $("blowSub").textContent = "Mic off-ah irukku, paravaala! Button-a pidichukittu oodhu 😄";
+    $("holdBtn").textContent = "Inga pidichukittu oodhu 💨";
     $("holdBtn").style.fontSize = "";
   }
   runBlowLoop();
@@ -273,7 +273,7 @@ async function allOut() {
   setTimeout(() => confetti.burst(), 900);
   audio.playBirthday();
   heartRate = 350;
-  setLine($("blowLine"), "Yayyy! Your wish is on its way! ❤️");
+  setLine($("blowLine"), "Yayyy! Un wish kandippa nadakkum! ❤️");
   $("blowSub").textContent = `Happy Birthday, ${name}! Love you, ${nick} 🎂`;
   await wait(3800);
   heartRate = 1100;
@@ -346,14 +346,14 @@ $("pieceNo").addEventListener("click", async () => {
 const arrowScene = createArrowScene($("bowCanvas"), $("target"), {
   onRelease: () => audio.whoosh(),
   onMiss: () => {
-    $("arrowSub").textContent = "So close! Try again 😜";
+    $("arrowSub").textContent = "Konjam miss aayiduchu! Innoru thadavai try pannu 😜";
     setTimeout(() => arrowScene.retry(), 250);
   },
   onHit: async (hc) => {
     audio.pop();
     audio.chime();
     $("target").classList.add("hit");
-    $("arrowSub").textContent = "Bullseye! 💘";
+    $("arrowSub").textContent = "Correct-a heart-la pattuchu! 💘";
     confetti.pop(hc.x, hc.y, 50);
     await wait(900);
     const bloom = $("bloom");
@@ -367,7 +367,7 @@ const arrowScene = createArrowScene($("bowCanvas"), $("target"), {
 
 $("toArrow").addEventListener("click", () => {
   audio.pop();
-  $("arrowSub").textContent = "Pull the arrow back and let it go 🏹";
+  $("arrowSub").textContent = "Arrow-a pinnaadi izhuthu, heart-ku nera vidu 🏹";
   $("target").classList.remove("hit");
   $("bloom").classList.remove("go");
   arrowScene.reset();

@@ -13,7 +13,7 @@ export const CONFIG = {
   from: "Your favourite troublemaker",
 
   // ── Opening lock: she must tell YOUR birthday (day + month) ──
-  myBirthday: { day: 0, month: 0 }, // TODO: your birthday, e.g. { day: 14, month: 3 } for 14 March
+  myBirthday: { day: 7, month: 1 }, // 7 January
 
   // ── Countdown to HER birthday (India time) ──
   herBirthday: "2026-12-10T00:00:00+05:30", // 10 December, 12:00 AM India time
@@ -26,7 +26,7 @@ export const CONFIG = {
   candles: 5,
 
   // ── After the cake: the big "once again" wish under the heart tree ──
-  treeLine: "my lovely {name} madam 💗",
+  treeLine: "en lovely {name} madam 💗",
 
   // ── After the candles: the knife cuts a slice, then this popup ──
   // Each No goes to the next stage; on the last stage the No button says yes 😌
@@ -37,10 +37,10 @@ export const CONFIG = {
     yes: "Tharuven 🥰",
     no: "Tara maatten 😜",
     noStages: [
-      { emoji: "😤", q: "Ennadhu?! Tara maattiya? 😤", sub: "Birthday girl-ae ivlo selfish-a? Half piece-aavadhu kudu 🥺", no: "Mudiyaadhu 😝" },
+      { emoji: "😤", q: "Ennadhu?! Tara maattiya? 😤", sub: "Birthday girl oru cake kuda thara maattiya? Half piece-aavadhu kudu 🥺", no: "Mudiyaadhu 😝" },
       { emoji: "😭", q: "Please… oru chinna piece mattum 🥺", sub: "Illana inga ukkaandhu azhuven 😭", no: "Sari, tharuven 😌" },
     ],
-    thanks: { emoji: "🥹", q: "Aww! Thank you {name} madam… 😘", sub: "Un kaiyaala first piece… idhuvae enakku periya gift 💗" },
+    thanks: { emoji: "🥹", q: "Aww! Thank you {name} madam… 💖", sub: "Un kaiyaala first piece… idhuvae enakku periya gift 💗" },
   },
 
   // ── "Do you love me?" – the REAL final question, after the quiz.
@@ -80,13 +80,13 @@ export const CONFIG = {
         [41, "Paravaala, pass mark vaangitten 😅"],
         [61, "Ooh nalla score! 😍"],
         [81, "Almost full! Innum konjam mela 🥹"],
-        [100, "100%! Naan thaan world-oda lucky person 🥰"],
+        [100, "100%! Avlo paasam-ah en mela… 🥹"],
       ],
     },
     {
       emoji: "🎂", q: "Un Birthday wish-la naan irukkena?",
       a: [
-        { t: "Aamaa, first wish-ae nee thaan 🥰", tag: "us", react: "Ayyo, enakku birthday illama ae gift kedachiduchu 🎁" },
+        { t: "Aamaa, first wish-ae nee thaan 🥰", tag: "us", react: "Ayyo, cha… thank you 🥹" },
         { t: "Illa, wish-la biryani thaan 🍗", tag: "me", react: "Biryani-kku naan second place-ah? 😭" },
         { t: "Secret! Sonna wish nadakkaadhu 🤫", tag: "you", react: "Sari sari, aana kandippa naan thaan irupen 😏" },
       ],
@@ -94,9 +94,9 @@ export const CONFIG = {
     {
       emoji: "🎁", q: "Unakku gift venuma illa naan venuma?",
       a: [
-        { t: "Gift thaan 🎁", tag: "me", react: "Sari gift tharen… aana naan free-a pack-la varuven 😎" },
+        { t: "Gift thaan 🎁", tag: "me", react: "Sari gift tharen… aana adha naan dhaan nerla vandhu kudupen 😎" },
         { t: "Nee thaan venum ❤️", tag: "you", react: "Gift saved! Naan thaan un gift 🥳" },
-        { t: "Rendum venum, greedy queen 👑", tag: "us", react: "Queen kekkum podhu illa nu solla mudiyuma? 👑" },
+        { t: "Rendum venum 😌", tag: "us", react: "Sneka madam kekkum podhu illa-nu solla mudiyuma? 👑" },
       ],
     },
     {
@@ -112,19 +112,19 @@ export const CONFIG = {
   // Result shown for the tag she picked most. {name} / {nick} become her name / nickname.
   results: {
     me: {
-      emoji: "👑",
-      title: "Certified Queen",
-      text: "{nick}, indha relationship-a nee thaan run panra… naan just snacks vaangittu varra assistant 😂",
+      emoji: "😜",
+      title: "Kalaai Specialist",
+      text: "{nick}, ennaiyae kalaaichu sirikka vaikkura un style-ku naan eppavume fan dhaan 😂 Eppavum ippadiyae irunga, Sneka madam!",
     },
     you: {
-      emoji: "🍯",
-      title: "Too Sweet To Handle",
-      text: "{nick}, ellaa credit-um enakke kuduthutta. Konjam suspicious-a irukku… but ok, love you more 😘",
+      emoji: "🥰",
+      title: "Sweet-ana Gundu",
+      text: "{nick}, un ella answer-layum naan dhaan irukken… ithukku mela enakku vera enna venum? Love you, Sneka madam 💗",
     },
     us: {
       emoji: "💞",
-      title: "Perfect Chaos Couple",
-      text: "{nick}, naama rendu perum same drama, same pasi, same love. Scientists confused, naan illa 😌",
+      title: "Made for Each Other",
+      text: "{nick}, un answers ellam paartha… naama rendu perum oru semma team-nu theriyudhu. Eppavum ippadiyae onna irupom 💗",
     },
   },
 
