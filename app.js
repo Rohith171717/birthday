@@ -15,14 +15,12 @@ document.querySelectorAll(".nick-plain").forEach((el) => (el.textContent = nick)
 $("fromName").textContent = CONFIG.from;
 document.title = `Happy Birthday, ${name} 🎂`;
 
-// ── Her answers, mailed to you once she reaches the letter (Web3Forms; see CONFIG.notifyKey) ──
+// ── Her answers: saved for the ?admin page (JSONBin, CONFIG.answers) and/or mailed (Web3Forms, CONFIG.notifyKey) ──
+// Sent once when she opens the letter; if she leaves after the quiz without opening it, what she answered so far.
 const LOG = { start: new Date(), gate: [], piece: null, quiz: [], love: null, letter: false };
-const mailed = { partial: false, done: false };
+const sentKinds = { partial: false, done: false };
 const istTime = (d) => d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
-function mailReport(finished) {
-  const kind = finished ? "done" : "partial";
-  if (mailed.done || mailed[kind] || !CONFIG.notifyKey || !LOG.quiz.length) return;
-  mailed[kind] = true;
+function reportText(finished) {
   const L = [];
   L.push(`${name} ${finished ? "finished the birthday site 🎉" : "left before opening the letter"}`);
   L.push(`Started: ${istTime(LOG.start)}  ·  Sent: ${istTime(new Date())} (India time)`);
@@ -35,23 +33,35 @@ function mailReport(finished) {
   L.push("");
   L.push(`💖 Do you love me?: ${LOG.love == null ? "didn't answer" : LOG.love === 0 ? "Yes straight away" : `pressed / chased No ${LOG.love} time(s), then Yes`}`);
   L.push(`💌 Opened the letter: ${LOG.letter ? "yes" : "no"}`);
-  const body = {
-    access_key: CONFIG.notifyKey,
-    subject: `${testing ? "[TEST] " : ""}🎂 ${name}'s birthday answers${finished ? "" : " (not finished yet)"}`,
-    from_name: "Birthday site",
-    message: L.join("\n"),
-  };
+  return L.join("\n");
+}
+function post(url, headers, body) {
   try {
-    fetch("https://api.web3forms.com/submit", {
-      method: "POST", keepalive: true,
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(body),
-    }).catch(() => {});
+    fetch(url, { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", ...headers }, body: JSON.stringify(body) }).catch(() => {});
   } catch {}
 }
-// she closes the page after the quiz but before the letter: still send what she answered
-addEventListener("pagehide", () => mailReport(false));
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && LOG.love != null) mailReport(false); });
+function sendReport(finished) {
+  const kind = finished ? "done" : "partial";
+  if (sentKinds.done || sentKinds[kind] || !LOG.quiz.length) return;
+  sentKinds[kind] = true;
+  const A = CONFIG.answers || {};
+  if (A.accessKey && A.collectionId) {
+    const sent = new Date();
+    post("https://api.jsonbin.io/v3/b", {
+      "X-Access-Key": A.accessKey, "X-Collection-Id": A.collectionId, "X-Bin-Private": "true",
+      "X-Bin-Name": `${testing ? "TEST " : ""}${name} ${sent.toISOString().slice(0, 16)}${finished ? "" : " partial"}`,
+    }, { v: 1, name, finished, test: testing, start: LOG.start.toISOString(), sent: sent.toISOString(),
+         gate: LOG.gate, piece: LOG.piece, quiz: LOG.quiz, love: LOG.love, letter: LOG.letter });
+  }
+  if (CONFIG.notifyKey) {
+    post("https://api.web3forms.com/submit", { Accept: "application/json" }, {
+      access_key: CONFIG.notifyKey, from_name: "Birthday site", message: reportText(finished),
+      subject: `${testing ? "[TEST] " : ""}🎂 ${name}'s birthday answers${finished ? "" : " (not finished yet)"}`,
+    });
+  }
+}
+addEventListener("pagehide", () => sendReport(false));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && LOG.love != null) sendReport(false); });
 
 // ── Party flags along the top ─────────────────────────────────────
 (function bunting() {
@@ -799,7 +809,7 @@ async function openEnvelope() {
   heartRate = 600;
   opening = false;
   LOG.letter = true;
-  setTimeout(() => mailReport(true), 1500);
+  setTimeout(() => sendReport(true), 1500);
 }
 $("envelope").addEventListener("click", openEnvelope);
 $("envelope").addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && openEnvelope());

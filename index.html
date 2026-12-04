@@ -251,6 +251,10 @@
     </article>
   </section>
 
-  <script type="module" src="app.js"></script>
+  <!-- ?admin = your private page with her answers; everything else = the birthday site -->
+  <script type="module">
+    if (new URLSearchParams(location.search).has("admin")) import("./admin.js");
+    else import("./app.js");
+  </script>
 </body>
 </html>

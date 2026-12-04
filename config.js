@@ -19,8 +19,12 @@ export const CONFIG = {
   herBirthday: "2026-12-10T00:00:00+05:30", // 10 December, 12:00 AM India time
   countdownMsg: "Marakkaama intha countdown mudiyumbodhu inga vandhu paaru… unakkaga oru gift vechirukken 🎁",
 
-  // Mail her answers to you when she reaches the letter. Free key from https://web3forms.com (the mail goes to the
-  // address you gave there). Empty = no mail. The key is safe to be public: it can only send mail to you.
+  // Her answers are saved to JSONBin (free) and shown on the ?admin page. accessKey = an access key that can ONLY
+  // create bins (safe to be public: it cannot read anything). The master key is never put here: the ?admin page
+  // asks for it once and keeps it only in your own browser. Empty = nothing saved.
+  answers: { accessKey: "", collectionId: "" },
+
+  // Optional: also mail her answers (free key from https://web3forms.com). Empty = no mail.
   notifyKey: "",
 
   // Testing only: shows a Skip button on the countdown. Set to false before she sees it.
