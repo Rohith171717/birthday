@@ -134,7 +134,7 @@ $("gateBtn").addEventListener("click", async () => {
   if (gateDone) return;
   audio.init();
   const day = selDay, month = selMonth;
-  if (!day || !month) return gateSay("Date-um maasamum select pannu first 🙄");
+  if (!day || !month) return gateSay("Date-um month-um select pannu first 🙄");
   const me = CONFIG.myBirthday;
   if (day === me.day && month === me.month) {
     gateDone = true;
@@ -154,9 +154,9 @@ $("gateBtn").addEventListener("click", async () => {
   const lock = $("padlock");
   lock.classList.remove("nope"); void lock.offsetWidth; lock.classList.add("nope");
   let msg = WRONG[(gateTries - 1) % WRONG.length];
-  if (month === me.month) msg = "Maasam correct-u, date thappu! 😏 Innum konjam yosi";
-  else if (day === me.day) msg = "Date correct-u, maasam thappu! 😏 Almost…";
-  else if (gateTries >= 4) msg += ` (Hint: ${MONTHS[me.month - 1]} maasam 🤫)`;
+  if (month === me.month) msg = "Month correct-u, date thappu! 😏 Innum konjam yosi";
+  else if (day === me.day) msg = "Date correct-u, month thappu! 😏 Almost…";
+  else if (gateTries >= 4) msg += ` (Hint: ${MONTHS[me.month - 1]} month 🤫)`;
   gateSay(msg);
 });
 
