@@ -20,56 +20,77 @@ export const CONFIG = {
 
   // ── "Do you love me?" – every No brings the next stage; on the last one the No button runs away ──
   love: [
-    { emoji: "🥺", q: "Do you love me?", sub: "Choose wisely…" },
-    { emoji: "😳", q: "Please think again!", sub: "Are you sure? Look at my face 🥺" },
-    { emoji: "😢", q: "Think once again, {nick}!", sub: "One more chance… choose properly 😤" },
-    { emoji: "😭", q: "{name} madam, please say yes!", sub: "The No button is tired now 😂" },
+    { emoji: "🥺", q: "Do you love me? Unmaiya mattum sollu! 😂", sub: "Olunga yosichu click pannu…" },
+    { emoji: "😳", q: "Ennadhu, No-va?! 😳", sub: "Innoru thadavai yosi… en moonjiya paaru 🥺" },
+    { emoji: "😢", q: "{nick}, olunga yosichu sollu!", sub: "Last chance… correct-a choose pannu 😤" },
+    { emoji: "😭", q: "{name} madam, please Yes sollunga!", sub: "No button-ae tired aagiduchu 😂" },
   ],
-  loveYes: { emoji: "🥰", q: "I knew it! You love me a lot 🥰", sub: "Same here, {nick}. Always. 💗" },
+  loveYes: { emoji: "🥰", q: "Theriyum! Nee ennai romba love pannura 🥰", sub: "Naanum thaan {nick}, eppovume 💗" },
 
-  // ── Quiz ────────────────────────────────────────────────────
-  // Every answer has a "tag": "me" = she picks herself,
-  // "you" = she picks you, "us" = the cute / funny option.
-  // The result at the end depends on which tag she picked most.
+  // ── Funny questions (Tanglish) ──────────────────────────────
+  // tag: "me" = she picks herself, "you" = she picks you, "us" = the cute option (decides the result)
+  // react: the funny reply shown after she taps. retry: true = "wrong answer", she has to pick again 😂
+  // type: "meter" = swipe love meter 0–100%
   quiz: [
     {
-      emoji: "💘", q: "Who is more romantic?",
+      emoji: "🥹", q: "Naan unakku Favourite Person-ah?",
       a: [
-        { t: "Me 😎", tag: "me" },
-        { t: "Obviously you 😂", tag: "you" },
-        { t: "Both of us ❤️", tag: "us" },
+        { t: "Aamaa, obviously 😎", tag: "you", react: "Theriyum theriyum, sumaa confirm panninen 😌" },
+        { t: "Konjam doubt-u 🤔", tag: "me", react: "Doubt-ah?! Birthday-nu paakama sanda poduven 😤" },
+        { t: "Favourite illa… ore person nee thaan ❤️", tag: "us", react: "Aiyo, vetkam varudhu 🙈" },
       ],
     },
     {
-      emoji: "😤", q: "Who gets angry first?",
-      a: [
-        { t: "Me", tag: "me" },
-        { t: "You", tag: "you" },
-        { t: "Battery low – both 😂", tag: "us" },
+      emoji: "💘", q: "Naan unakku evlo pidikkum? 1–100%", type: "meter",
+      hint: "Heart-a swipe panni score podu 👉",
+      comments: [
+        [0, "Enna?! 0%-ah? Naan ippove azhuven 😭"],
+        [1, "Itha vida en phone battery-ae adhigam 😤"],
+        [21, "Hmm… konjam thaan pidikkuma? 🥲"],
+        [41, "Paravaala, pass mark vaangitten 😅"],
+        [61, "Ooh nalla score! 😍"],
+        [81, "Almost full! Innum konjam mela 🥹"],
+        [100, "100%! Naan thaan world-oda lucky person 🥰"],
       ],
     },
     {
-      emoji: "🙏", q: "Who says sorry first?",
+      emoji: "🎂", q: "Un Birthday wish-la naan irukkena?",
       a: [
-        { t: "Me, always!", tag: "me" },
-        { t: "You (rare event)", tag: "you" },
-        { t: "Whoever wants food first 😂", tag: "us" },
+        { t: "Aamaa, first wish-ae nee thaan 🥰", tag: "us", react: "Ayyo, enakku birthday illama ae gift kedachiduchu 🎁" },
+        { t: "Illa, wish-la biryani thaan 🍗", tag: "me", react: "Biryani-kku naan second place-ah? 😭" },
+        { t: "Secret! Sonna wish nadakkaadhu 🤫", tag: "you", react: "Sari sari, aana kandippa naan thaan irupen 😏" },
       ],
     },
     {
-      emoji: "🍕", q: "If I steal your food?",
+      emoji: "😤", q: "Yaaru first kovapaduva?",
       a: [
-        { t: "I'll forgive you", tag: "you" },
-        { t: "I'll fight you", tag: "me" },
-        { t: "I'll steal yours next time", tag: "us" },
+        { t: "Naan thaan 🙋‍♀️", tag: "me", react: "Unmaiya othukittadhukku oru chocolate 🍫" },
+        { t: "Nee thaan 👉", tag: "you", react: "Naan kovapadala… konjam sound jaasthi, avlo thaan 😂" },
+        { t: "Battery low aana rendu perum 😂", tag: "us", react: "100% correct. Charger-ae namma peace-maker 🔌" },
       ],
     },
     {
-      emoji: "💖", q: "How much do you love me?",
+      emoji: "🍕", q: "Naan un food-a thirudina?",
       a: [
-        { t: "A little", tag: "me" },
-        { t: "A lot", tag: "you" },
-        { t: "No limit ❤️", tag: "us" },
+        { t: "Mannichuduven 🥺", tag: "you", react: "Appo daily thiruduven, ok-va? 😋" },
+        { t: "Sanda poduven 😤", tag: "me", react: "Food-kku sanda… ennakku illa, food-kku 😂" },
+        { t: "Adutha thadavai unnodadha naan thiruduven 😏", tag: "us", react: "Perfect couple = food thieves 🍟" },
+      ],
+    },
+    {
+      emoji: "🎁", q: "Unakku gift venuma illa naan venuma?",
+      a: [
+        { t: "Gift thaan 🎁", tag: "me", react: "Sari gift tharen… aana naan free-a pack-la varuven 😎" },
+        { t: "Nee thaan venum ❤️", tag: "you", react: "Gift saved! Naan thaan un gift 🥳" },
+        { t: "Rendum venum, greedy queen 👑", tag: "us", react: "Queen kekkum podhu illa nu solla mudiyuma? 👑" },
+      ],
+    },
+    {
+      emoji: "🤔", q: "Kadaisiya oru kelvi… naan unakku Special Person-ah illa saadharana Person-ah? 😂❤️",
+      a: [
+        { t: "Special Person ❤️", tag: "us", react: "Correct answer! 100 marks 💯" },
+        { t: "Saadharana Person 😏", tag: "me", retry: true, react: "Wrong answer! Thirumba sollu 😤" },
+        { t: "Romba romba Special, ithu kooda theriyaadha? 🙄", tag: "you", react: "Theriyum, sumaa kettu sandhosa pattukitten 😌" },
       ],
     },
   ],
@@ -79,20 +100,19 @@ export const CONFIG = {
     me: {
       emoji: "👑",
       title: "Certified Queen",
-      text: "{nick}, you think you run this relationship… and honestly? You do. I just live here and bring snacks.",
+      text: "{nick}, indha relationship-a nee thaan run panra… naan just snacks vaangittu varra assistant 😂",
     },
     you: {
       emoji: "🍯",
       title: "Too Sweet To Handle",
-      text: "{nick}, you gave me ALL the credit. Suspicious… but I'll take it. Love you more anyway.",
+      text: "{nick}, ellaa credit-um enakke kuduthutta. Konjam suspicious-a irukku… but ok, love you more 😘",
     },
     us: {
       emoji: "💞",
       title: "Perfect Chaos Couple",
-      text: "{nick}, we're equally dramatic, equally hungry and equally in love. Scientists are confused. I'm not.",
+      text: "{nick}, naama rendu perum same drama, same pasi, same love. Scientists confused, naan illa 😌",
     },
   },
-
 
   // ── Official birthday report (big number + finding) ─────────
   report: [

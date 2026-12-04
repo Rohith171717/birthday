@@ -167,6 +167,37 @@ h2 { font-size: clamp(24px, 5.6vw, 36px); line-height: 1.2; font-weight: 800; }
 .answers button.picked b { background: #ffffff40; color: #fff; }
 .answers button.dim { opacity: .4; }
 
+/* funny reply bubble */
+.react {
+  position: relative; margin: 16px 0 0; padding: 12px 16px; border-radius: 16px; text-align: left;
+  background: #fff4d6; border: 1px solid #ffe08a; color: #6b4a12; font-weight: 600; font-size: 15px;
+  animation: popIn .45s cubic-bezier(.2, 1.6, .4, 1) both;
+}
+.react::before { content: ""; position: absolute; top: -8px; left: 26px; width: 14px; height: 14px; background: #fff4d6; border-left: 1px solid #ffe08a; border-top: 1px solid #ffe08a; transform: rotate(45deg); }
+.answers button.wrong { animation: shake .5s ease; background: #ffe1e1 !important; color: #b3261e !important; }
+.answers button:disabled { opacity: .35; text-decoration: line-through; cursor: not-allowed; }
+@keyframes shake { 20%, 60% { transform: translateX(-8px); } 40%, 80% { transform: translateX(8px); } }
+
+/* love meter */
+.lm { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.lm-heart { position: relative; width: 170px; aspect-ratio: 100 / 92; filter: drop-shadow(0 10px 24px #e8185e44); transition: transform .3s; }
+.lm-heart svg { width: 100%; height: 100%; display: block; }
+.lm-heart rect { transition: y .12s, height .12s; }
+.lm-heart b { position: absolute; inset: 0 0 12% 0; display: grid; place-items: center; font-size: 30px; font-weight: 800; color: #fff; text-shadow: 0 2px 8px #7a0a3466; }
+.lm-heart.full { animation: beatT2 .9s ease-in-out infinite; }
+@keyframes beatT2 { 0%, 100% { transform: scale(1); } 25% { transform: scale(1.12); } 50% { transform: scale(1); } 75% { transform: scale(1.06); } }
+#lmRange {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 14px; border-radius: 14px; margin: 8px 0 0;
+  background: linear-gradient(90deg, #e8185e 0, #ff7aa2 var(--p, 50%), #ffe1ea var(--p, 50%));
+  outline: none; touch-action: pan-y;
+}
+#lmRange::-webkit-slider-thumb { -webkit-appearance: none; width: 38px; height: 38px; border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 92'%3E%3Cpath fill='%23e8185e' d='M50 88 C20 66 2 48 2 28 C2 13 13 2 27 2 C37 2 45 8 50 16 C55 8 63 2 73 2 C87 2 98 13 98 28 C98 48 80 66 50 88Z'/%3E%3C/svg%3E") center / 22px no-repeat; border: 2px solid #ff9db5; box-shadow: 0 4px 12px #e8185e44; cursor: grab; }
+#lmRange::-moz-range-thumb { width: 34px; height: 34px; border-radius: 50%; background: #fff; border: 2px solid #ff9db5; box-shadow: 0 4px 12px #e8185e44; cursor: grab; }
+.lm-scale { width: 100%; display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.lm-comment { margin: 4px 0 0; min-height: 1.5em; font-weight: 700; color: var(--accent); font-size: 17px; text-align: center; }
+.lm-hint { margin: 0; font-size: 13px; color: var(--muted); }
+#lmLock { margin-top: 6px; }
+
 /* result */
 .result-card { padding-top: 54px; margin-top: 40px; }
 .badge {
@@ -364,3 +395,10 @@ body:not(:has(#love.active)) > #noBtn { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* the love-meter button sits inside .answers – keep it a real pink button */
+.answers #lmLock {
+  display: inline-flex; width: auto; padding: 15px 30px; border: 0; border-radius: 999px; font-size: 17px; font-weight: 700;
+  color: #fff; background: linear-gradient(135deg, #ff7a9c, #ee4f86); box-shadow: 0 9px 22px #e85a8455;
+}
+.answers #lmLock:disabled { opacity: .7; text-decoration: none; }

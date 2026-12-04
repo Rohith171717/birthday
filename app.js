@@ -290,7 +290,7 @@ function dodge() {
   $("yesBtn").style.transform = `scale(${Math.min(1.6, 1 + dodges * 0.08)})`;
   if (dodges >= 7 && !noIsYes) {
     noIsYes = true;
-    no.textContent = "Okay fine, Yes 💖";
+    no.textContent = "Sari sari, Yes 💖";
   }
 }
 $("yesBtn").addEventListener("click", sayYes);
@@ -326,32 +326,107 @@ function renderQ() {
   panel.style.animation = "none"; void panel.offsetWidth; panel.style.animation = "";
   $("quizEmoji").textContent = q.emoji || "💗";
   $("quizBar").style.width = ((qi + 1) / CONFIG.quiz.length) * 100 + "%";
-  $("quizCount").textContent = `Question ${qi + 1} of ${CONFIG.quiz.length}`;
-  $("quizQ").textContent = q.q;
+  $("quizCount").textContent = `Kelvi ${qi + 1} / ${CONFIG.quiz.length}`;
+  $("quizQ").textContent = fill(q.q);
+  $("quizReact").classList.add("hidden");
   const box = $("quizA");
   box.innerHTML = "";
+  if (q.type === "meter") return renderMeter(q, box);
   q.a.forEach((ans, i) => {
     const b = document.createElement("button");
-    b.innerHTML = `<b>${"ABC"[i] || i + 1}</b><span>${esc(ans.t)}</span>`;
+    b.innerHTML = `<b>${"ABC"[i] || i + 1}</b><span>${esc(fill(ans.t))}</span>`;
     b.style.animationDelay = 0.1 + i * 0.08 + "s";
-    b.addEventListener("click", (e) => choose(ans, b, e), { once: true });
+    b.addEventListener("click", (e) => choose(ans, b, e));
     box.appendChild(b);
   });
 }
 
-async function choose(ans, btn, e) {
-  if (btn.parentElement.querySelector(".picked")) return;
-  audio.pop();
-  [...btn.parentElement.children].forEach((b) => b.classList.add(b === btn ? "picked" : "dim"));
-  const r = btn.getBoundingClientRect();
-  confetti.pop(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
-  picks.push({ q: CONFIG.quiz[qi].q, a: ans.t, tag: ans.tag });
-  await wait(750);
+function react(text) {
+  const r = $("quizReact");
+  r.textContent = fill(text);
+  r.classList.remove("hidden");
+  r.style.animation = "none"; void r.offsetWidth; r.style.animation = "";
+}
+
+async function nextQ() {
   $("quizPanel").classList.add("out");
   await wait(330);
   qi++;
   if (qi < CONFIG.quiz.length) renderQ();
   else showResult();
+}
+
+let choosing = false;
+async function choose(ans, btn, e) {
+  if (choosing) return;
+  choosing = true;
+  const all = [...btn.parentElement.children];
+  audio.pop();
+  all.forEach((b) => b.classList.add(b === btn ? "picked" : "dim"));
+  const r = btn.getBoundingClientRect();
+  if (ans.react) react(ans.react);
+  if (ans.retry) {
+    // "wrong answer" – shake it off and let her pick again 😂
+    btn.classList.add("wrong");
+    await wait(1500);
+    all.forEach((b) => b.classList.remove("picked", "dim", "wrong"));
+    btn.disabled = true;
+    choosing = false;
+    return;
+  }
+  confetti.pop(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
+  picks.push({ q: fill(CONFIG.quiz[qi].q), a: fill(ans.t), tag: ans.tag });
+  await wait(ans.react ? 1700 : 750);
+  choosing = false;
+  nextQ();
+}
+
+// Swipe love meter (0–100%)
+function renderMeter(q, box) {
+  box.innerHTML = `
+    <div class="lm">
+      <div class="lm-heart">
+        <svg viewBox="0 0 100 92" aria-hidden="true">
+          <defs>
+            <clipPath id="lmClip"><path d="M50 88 C20 66 2 48 2 28 C2 13 13 2 27 2 C37 2 45 8 50 16 C55 8 63 2 73 2 C87 2 98 13 98 28 C98 48 80 66 50 88Z"/></clipPath>
+            <linearGradient id="lmGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e8185e"/><stop offset="1" stop-color="#ff7aa2"/></linearGradient>
+          </defs>
+          <path fill="#ffe1ea" d="M50 88 C20 66 2 48 2 28 C2 13 13 2 27 2 C37 2 45 8 50 16 C55 8 63 2 73 2 C87 2 98 13 98 28 C98 48 80 66 50 88Z"/>
+          <rect id="lmFill" x="0" y="92" width="100" height="0" fill="url(#lmGrad)" clip-path="url(#lmClip)"/>
+        </svg>
+        <b id="lmVal">50%</b>
+      </div>
+      <input id="lmRange" type="range" min="0" max="100" value="50" aria-label="Love meter, 0 to 100 percent" />
+      <div class="lm-scale"><span>0%</span><span>50%</span><span>100%</span></div>
+      <p class="lm-comment" id="lmComment"></p>
+      <p class="lm-hint">${esc(fill(q.hint || ""))}</p>
+      <button class="btn" id="lmLock">Lock pannu 💘</button>
+    </div>`;
+  const range = $("lmRange");
+  const update = () => {
+    const v = +range.value;
+    $("lmVal").textContent = v + "%";
+    const h = (92 * v) / 100;
+    $("lmFill").setAttribute("y", 92 - h);
+    $("lmFill").setAttribute("height", h);
+    range.style.setProperty("--p", v + "%");
+    let text = "";
+    for (const [min, t] of q.comments || []) if (v >= min) text = t;
+    $("lmComment").textContent = fill(text);
+    $("lmVal").parentElement.classList.toggle("full", v === 100);
+  };
+  range.addEventListener("input", update);
+  update();
+  $("lmLock").addEventListener("click", async () => {
+    const v = +range.value;
+    audio.pop();
+    if (v === 100) { audio.chime(); confetti.burst(); }
+    else { const r = $("lmLock").getBoundingClientRect(); confetti.pop(r.left + r.width / 2, r.top, 20); }
+    picks.push({ q: fill(q.q), a: `Love meter: ${v}% 💘`, tag: v >= 90 ? "us" : v >= 60 ? "you" : "me" });
+    $("lmLock").disabled = true;
+    await wait(v === 100 ? 1400 : 900);
+    nextQ();
+  }, { once: true });
 }
 
 function showResult() {
