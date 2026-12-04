@@ -19,6 +19,10 @@ export const CONFIG = {
   herBirthday: "2026-12-10T00:00:00+05:30", // 10 December, 12:00 AM India time
   countdownMsg: "Marakkaama intha countdown mudiyumbodhu inga vandhu paaru… unakkaga oru gift vechirukken 🎁",
 
+  // Mail her answers to you when she reaches the letter. Free key from https://web3forms.com (the mail goes to the
+  // address you gave there). Empty = no mail. The key is safe to be public: it can only send mail to you.
+  notifyKey: "",
+
   // Testing only: shows a Skip button on the countdown. Set to false before she sees it.
   showSkip: true,
 

@@ -16,6 +16,44 @@ document.querySelectorAll(".nick-plain").forEach((el) => (el.textContent = nick)
 $("fromName").textContent = CONFIG.from;
 document.title = `Happy Birthday, ${name} 🎂`;
 
+// ── Her answers, mailed to you once she reaches the letter (Web3Forms; see CONFIG.notifyKey) ──
+const LOG = { start: new Date(), gate: [], piece: null, quiz: [], love: null, letter: false };
+const mailed = { partial: false, done: false };
+const istTime = (d) => d.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
+function mailReport(finished) {
+  const kind = finished ? "done" : "partial";
+  if (mailed.done || mailed[kind] || !CONFIG.notifyKey || !LOG.quiz.length) return;
+  mailed[kind] = true;
+  const L = [];
+  L.push(`${name} ${finished ? "finished the birthday site 🎉" : "left before opening the letter"}`);
+  L.push(`Started: ${istTime(LOG.start)}  ·  Sent: ${istTime(new Date())} (India time)`);
+  L.push("");
+  L.push(`🔒 Your birthday: ${LOG.gate.length ? `wrong ${LOG.gate.length} time(s) first (${LOG.gate.join(", ")}), then got it right` : "got it right first time"}`);
+  L.push(`🍰 First piece: ${LOG.piece == null ? "-" : LOG.piece === 0 ? "said Yes straight away" : `pressed No ${LOG.piece} time(s), then gave it`}`);
+  L.push("");
+  L.push("📝 Quiz:");
+  LOG.quiz.forEach((x, i) => L.push(`${i + 1}. ${x.q}\n   → ${x.a}${x.wrong.length ? `   (first picked: ${x.wrong.join(", ")})` : ""}`));
+  L.push("");
+  L.push(`💖 Do you love me?: ${LOG.love == null ? "didn't answer" : LOG.love === 0 ? "Yes straight away" : `pressed / chased No ${LOG.love} time(s), then Yes`}`);
+  L.push(`💌 Opened the letter: ${LOG.letter ? "yes" : "no"}`);
+  const body = {
+    access_key: CONFIG.notifyKey,
+    subject: `${testing ? "[TEST] " : ""}🎂 ${name}'s birthday answers${finished ? "" : " (not finished yet)"}`,
+    from_name: "Birthday site",
+    message: L.join("\n"),
+  };
+  try {
+    fetch("https://api.web3forms.com/submit", {
+      method: "POST", keepalive: true,
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body),
+    }).catch(() => {});
+  } catch {}
+}
+// she closes the page after the quiz but before the letter: still send what she answered
+addEventListener("pagehide", () => mailReport(false));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && LOG.love != null) mailReport(false); });
+
 // ── Party flags along the top ─────────────────────────────────────
 (function bunting() {
   const colors = ["#ff8fab", "#ffc75f", "#b9a7ff", "#8fdcc8", "#ff9db5", "#ffd6a5"];
@@ -148,6 +186,7 @@ $("gateBtn").addEventListener("click", async () => {
     return;
   }
   gateTries++;
+  LOG.gate.push(`${day} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][month - 1]}`);
   audio.pop();
   const card = document.querySelector(".gate-card");
   card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
@@ -312,7 +351,7 @@ async function allOut() {
 }
 
 // ── 02a "First piece enakku tharuviya?" ───────────────────────────
-let pieceStage = -1, pieceBusy = false;
+let pieceStage = -1, pieceBusy = false, pieceNos = 0;
 function setPiece({ emoji, q, sub }) {
   const st = $("pieceEmoji");
   st.textContent = emoji;
@@ -338,6 +377,7 @@ function openPiece() {
 async function pieceYes() {
   if (pieceBusy) return;
   pieceBusy = true;
+  if (LOG.piece == null) LOG.piece = pieceNos;
   audio.chime();
   $("pieceBtns").classList.add("hidden");
   setPiece(CONFIG.piece.thanks);
@@ -355,6 +395,7 @@ $("pieceYes").addEventListener("click", pieceYes);
 $("pieceNo").addEventListener("click", async () => {
   const S = CONFIG.piece.noStages || [];
   if (pieceBusy) return;
+  pieceNos++;
   if (pieceStage >= S.length - 1) return pieceYes(); // last stage: "Sari, tharuven 😌"
   pieceBusy = true;
   audio.sad();
@@ -481,6 +522,7 @@ async function goLove() {
   show("love");
 }
 function sayYes() {
+  if (LOG.love == null) LOG.love = stage + dodges;
   audio.chime();
   $("loveBtns").classList.add("hidden");
   const no = $("noBtn");
@@ -545,7 +587,7 @@ $("noBtn").addEventListener("pointerenter", (e) => { if (e.pointerType === "mous
 $("noBtn").addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse" && lastStage() && !noIsYes) { e.preventDefault(); dodge(); } });
 
 // ── 03 Quiz ───────────────────────────────────────────────────────
-let qi = 0, picks = [];
+let qi = 0, picks = [], wrongPicks = {};
 $("toQuiz").addEventListener("click", () => {
   audio.pop();
   show("quiz");
@@ -554,7 +596,7 @@ $("toQuiz").addEventListener("click", () => {
 $("toLove").addEventListener("click", () => {
   audio.pop();
   tree.stop();
-  qi = 0; picks = [];
+  qi = 0; picks = []; wrongPicks = {}; LOG.quiz = []; LOG.love = null;
   $("quizPanel").classList.remove("hidden", "out");
   $("quizResult").classList.add("hidden");
   show("quiz");
@@ -610,6 +652,7 @@ async function choose(ans, btn, e) {
   if (ans.retry) {
     // "wrong answer" – shake it off and let her pick again 😂
     btn.classList.add("wrong");
+    (wrongPicks[qi] ||= []).push(fill(ans.t));
     await wait(1500);
     all.forEach((b) => b.classList.remove("picked", "dim", "wrong"));
     btn.disabled = true;
@@ -618,6 +661,7 @@ async function choose(ans, btn, e) {
   }
   confetti.pop(e.clientX || r.left + r.width / 2, e.clientY || r.top + r.height / 2);
   picks.push({ q: fill(CONFIG.quiz[qi].q), a: fill(ans.t), tag: ans.tag });
+  LOG.quiz.push({ q: fill(CONFIG.quiz[qi].q), a: fill(ans.t), wrong: wrongPicks[qi] || [] });
   await wait(ans.react ? 1700 : 750);
   choosing = false;
   nextQ();
@@ -665,6 +709,7 @@ function renderMeter(q, box) {
     if (v === 100) { audio.chime(); confetti.burst(); }
     else { const r = $("lmLock").getBoundingClientRect(); confetti.pop(r.left + r.width / 2, r.top, 20); }
     picks.push({ q: fill(q.q), a: `Love meter: ${v}% 💘`, tag: v >= 90 ? "us" : v >= 60 ? "you" : "me" });
+    LOG.quiz.push({ q: fill(q.q), a: `Love meter: ${v}%`, wrong: [] });
     $("lmLock").disabled = true;
     await wait(v === 100 ? 1400 : 900);
     nextQ();
@@ -752,6 +797,8 @@ async function openEnvelope() {
   confetti.hearts(18);
   heartRate = 600;
   opening = false;
+  LOG.letter = true;
+  setTimeout(() => mailReport(true), 1500);
 }
 $("envelope").addEventListener("click", openEnvelope);
 $("envelope").addEventListener("keydown", (e) => (e.key === "Enter" || e.key === " ") && openEnvelope());
