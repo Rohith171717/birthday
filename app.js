@@ -347,7 +347,7 @@ async function pieceYes() {
   await wait(300);
   $("piecePop").classList.add("hidden");
   cake.giveSlice(() => confetti.hearts(30));
-  setLine($("blowLine"), "Yummy! 😋 Cha, thank you rii, snake 💗");
+  setLine($("blowLine"), "Cha, thank you rii, snake 💗");
   await wait(1800);
   $("toArrow").classList.remove("hidden");
 }

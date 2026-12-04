@@ -129,12 +129,13 @@ export const CONFIG = {
   // ── Final card ──────────────────────────────────────────────
   // Each string is one paragraph of the love letter. {nick} becomes her nickname.
   letter: [
-    "Happy Birthday, my girl {name} madam ❤️",
-    "I hope this year brings you happiness, good health, big smiles and everything your heart is wishing for.",
-    "Thank you for being you — for your smile, your silly moments, your little dramas and all the memories we keep making.",
-    "I may not be perfect at expressing everything, but one thing is certain: you are very special to me. I want to keep making you smile, supporting your dreams and annoying you for many birthdays to come. 😜",
-    "Today is your day. Eat your favourite food, take lots of pictures, enjoy every second and remember how loved you are.",
-    "Happy Birthday, my girl. I love you! 💕",
+    "En life la nee irukkurathukku romba thanks. Enakku neraya friends irukkanga... Aana enakku nu en life ah care panni, enna purinjukittu, enakku support ah irukkura friend na adhu nee dhaan. Eppovume! ♥️",
+    "Namma rendu perum neraya sanda pottiruppom, neraya vaati kochukittu pesama kooda irundhiruppom. Aana evlo sanda vandhaalum namma rendu perum oruthara oruthar vittu kuduthadhu illa. Adhu dhaan namma...",
+    "Nee en life ku kidacha oru gift. En feelings ellathayum perfect ah express panna enakku theriyama irukkalam. Aana onnu mattum solluren... Enakku unaya romba romba pidikkum! ❤️",
+    "Eppovume ini unakku naan support ah iruppen, un kooda sanda poduven, unna kalaippen, un mela care ah iruppen. Ippadiye unakku torture kuduthuttu innum neraya birthdays un kooda celebrate pannanum! 😂",
+    "Idhellam nadakkuma nu theriyala... Aana adhukaga naan kandippa try pannuven.",
+    "Yen sandaiyum nee dhaan, yen love um nee dhaan... ♥️",
+    "Once again Happy Birthday snake! 🥳❤️ Eppovume happy ah iru, nalla sirichukitte iru.",
   ],
 
   // Shown after the letter, when she taps “One more thing…”.
