@@ -384,6 +384,110 @@ export function createCake(canvas, { name, candles: candleCount }) {
     floaters.push({ m, base: m.position.y, speed: 0.3 + Math.random() * 0.5, phase: Math.random() * 10 });
   }
 
+  // ── Cake cutting: a knife makes two cuts on the right, then a slice slides onto a plate ──
+  const SL_MID = Math.PI / 2, SL_W = 0.62, A1 = SL_MID - SL_W / 2, A2 = SL_MID + SL_W / 2;
+  // inside of the cake: sponge + cream layers, frosting coat on the outer edge
+  const layersTex = (layers, coat) => canvasTex(256, 256, (g, w, h) => {
+    let y = 0;
+    for (const [col, frac] of layers) { g.fillStyle = col; g.fillRect(0, y, w, h * frac + 1); y += h * frac; }
+    for (let i = 0; i < 700; i++) { // crumb texture
+      g.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255,0.18)" : "rgba(150,90,40,0.10)";
+      g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 0.6 + Math.random() * 1.6, 0, 7); g.fill();
+    }
+    g.fillStyle = coat; g.fillRect(w * 0.93, 0, w * 0.07, h); // outer frosting
+  });
+  const sponge = "#f6d39c", jam = "#ff8fb1", cream = "#fff4e8";
+  const bottomFace = layersTex([[cream, 0.06], [sponge, 0.25], [jam, 0.07], [sponge, 0.25], [cream, 0.07], [sponge, 0.24], [cream, 0.06]], "#fbe9d7");
+  const topFace = layersTex([["#fffaf5", 0.07], ["#f9b8c8", 0.27], [cream, 0.08], ["#f9b8c8", 0.27], [jam, 0.07], ["#f9b8c8", 0.24]], "#ff8fb1");
+  const slice = new THREE.Group();
+  const wedge = (r, h, y0, side, capTop) => {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 14, 1, false, A1, SL_W), [side, capTop, side]);
+    m.position.y = y0 + h / 2;
+    slice.add(m);
+  };
+  wedge(B_R, B_H, B_BASE, creamMat, creamMat);
+  wedge(T_R, T_H, T_BASE, pinkMat, whiteDrip);
+  const faceMat = (map) => new THREE.MeshStandardMaterial({ map, roughness: 0.85, side: THREE.DoubleSide, envMapIntensity: 0.4 });
+  const bMat = faceMat(bottomFace), tMat = faceMat(topFace);
+  for (const a of [A1, A2]) for (const [r, h, y0, mat] of [[B_R, B_H, B_BASE, bMat], [T_R, T_H, T_BASE, tMat]]) {
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(r, h), mat);
+    f.position.set(Math.sin(a) * r / 2, y0 + h / 2, Math.cos(a) * r / 2);
+    f.rotation.y = a - Math.PI / 2;
+    slice.add(f);
+  }
+  const berry = new THREE.Mesh(new THREE.SphereGeometry(0.13, 16, 12), M(0xe8264f, 0.35));
+  berry.scale.set(1, 1.25, 1);
+  berry.position.set(Math.sin(SL_MID) * (T_R - 0.32), T_TOP + 0.15, Math.cos(SL_MID) * (T_R - 0.32));
+  slice.add(berry);
+  slice.visible = false;
+  cake.add(slice);
+
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.1, 0.08, 64), M(0xffffff, 0.25, { envMapIntensity: 0.9 }));
+  const plateRim = new THREE.Mesh(new THREE.TorusGeometry(1.26, 0.035, 10, 80), M(0xff8fb1, 0.4));
+  plateRim.rotation.x = Math.PI / 2;
+  plateRim.position.y = 0.04;
+  plate.add(plateRim);
+  plate.visible = false;
+  cake.add(plate);
+
+  const knife = new THREE.Group();
+  const steel = M(0xeef1f5, 0.16, { metalness: 1, envMapIntensity: 1.3 });
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.5, 2.5), steel);
+  blade.position.set(0, 0.25, 1.15); // local z = out from the centre, y = 0 is the cutting edge
+  const bolster = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.32, 0.1), goldMat);
+  bolster.position.set(0, 0.3, 2.45);
+  const handle = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.8, 6, 16), M(0xe83e72, 0.35));
+  handle.rotation.x = Math.PI / 2;
+  handle.position.set(0, 0.32, 2.98);
+  knife.add(blade, bolster, handle);
+  knife.visible = false;
+  cake.add(knife);
+
+  const SLICE_ROT = 0.31; // turns the layered cut face toward her
+  const SLICE_END = new THREE.Vector3(-1.1, 0.1, B_R + 1.95);
+  const PLATE_POS = new THREE.Vector3(-1.1 + Math.cos(SLICE_ROT) * 1.05, 0.16, B_R + 1.95 - Math.sin(SLICE_ROT) * 1.05);
+  plate.position.copy(PLATE_POS);
+  const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+  let cutT = -1, giveT = -1, cutDone = null, giveDone = null, chopCb = null, chops = 0, shake = 0;
+  function updateCut(dt) {
+    if (cutT < 0) return;
+    cutT += dt;
+    const t = cutT, yUp = T_TOP + 0.55, yDown = 0.13, yAway = T_TOP + 4;
+    let a = A1, y = yUp, off = 0;
+    if (t < 0.9) { const k = ease(t / 0.9); y = yAway + (yUp - yAway) * k; off = 1.6 * (1 - k); }
+    else if (t < 1.5) y = yUp + (yDown - yUp) * ease((t - 0.9) / 0.6);
+    else if (t < 2.0) y = yDown + (yUp - yDown) * ease((t - 1.5) / 0.5);
+    else if (t < 2.4) a = A1 + (A2 - A1) * ease((t - 2.0) / 0.4);
+    else if (t < 3.0) { a = A2; y = yUp + (yDown - yUp) * ease((t - 2.4) / 0.6); }
+    else if (t < 3.5) { a = A2; y = yDown + (yUp - yDown) * ease((t - 3.0) / 0.5); }
+    else { a = A2; const k = ease((t - 3.5) / 0.8); y = yUp + (yAway - yUp) * k; off = 1.6 * k; }
+    knife.visible = t < 4.3;
+    knife.rotation.y = a;
+    knife.position.set(Math.sin(a) * off, y, Math.cos(a) * off);
+    if ((chops === 0 && t > 1.2) || (chops === 1 && t > 2.7)) { chops++; shake = 0.25; chopCb && chopCb(chops); }
+
+    if (t >= 3.6 && giveT < 0) {
+      slice.visible = true;
+      const k1 = ease((t - 3.6) / 0.9), k2 = ease((t - 4.6) / 1.3);
+      const outR = 0.03 + 0.9 * k1;
+      slice.position.set(Math.sin(SL_MID) * outR, 0.6 * k1, Math.cos(SL_MID) * outR).lerp(SLICE_END, k2);
+      slice.rotation.y = SLICE_ROT * k2;
+      if (t >= 4.4) { plate.visible = true; plate.scale.setScalar(Math.max(0.001, ease((t - 4.4) / 0.6))); }
+    }
+    if (t >= 6.1 && cutDone) { const cb = cutDone; cutDone = null; cb(); }
+
+    if (giveT >= 0) {
+      giveT += dt;
+      const k = ease(giveT / 1.3);
+      const toCam = cake.worldToLocal(camera.position.clone()).multiplyScalar(0.75);
+      slice.position.copy(SLICE_END).lerp(toCam, k);
+      slice.scale.setScalar(1 + k * 0.5);
+      slice.visible = k < 1;
+      if (k >= 1 && giveDone) { const cb = giveDone; giveDone = null; cb(); }
+    }
+    if (shake > 0) { shake = Math.max(0, shake - dt); cake.position.x = Math.sin(shake * 90) * shake * 0.12; }
+  }
+
   // ── Camera: a high view looking down at the top of the cake ──
   const look = new THREE.Vector3(0, 1.2, 0);
   const lookTarget = look.clone();
@@ -398,6 +502,13 @@ export function createCake(canvas, { name, candles: candleCount }) {
     renderer.setSize(w, h, false);
     const tanH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
     const blowing = mode === "blow";
+    if (mode === "cut") {
+      const portrait = aspect < 1;
+      const d = Math.max((portrait ? 3.0 : 3.3) / (tanH * aspect), 4.3 / tanH);
+      lookTarget.set(0, 1.1, 1.5);
+      camTarget.set(0, lookTarget.y + d * Math.sin(0.9), lookTarget.z + d * Math.cos(0.9));
+      return;
+    }
     const portrait = aspect < 1;
     const needW = blowing ? (portrait ? 2.3 : 2.45) : (portrait ? 2.65 : 2.85);
     const needH = blowing ? 3.1 : 3.9;
@@ -413,6 +524,7 @@ export function createCake(canvas, { name, candles: candleCount }) {
   // ── Drag to spin ──
   let dragging = false, lastX = 0, vel = 0, idle = 0;
   canvas.addEventListener("pointerdown", (e) => {
+    if (cutT >= 0) return;
     dragging = true; lastX = e.clientX; vel = 0;
     canvas.setPointerCapture(e.pointerId);
   });
@@ -434,7 +546,11 @@ export function createCake(canvas, { name, candles: candleCount }) {
   const tmpQ = new THREE.Quaternion(), swayQ = new THREE.Quaternion(), axis = new THREE.Vector3(), zAxis = new THREE.Vector3(0, 0, 1);
 
   function update(dt, t) {
-    if (!dragging) {
+    if (cutT >= 0) {
+      const home = Math.round(cake.rotation.y / (Math.PI * 2)) * Math.PI * 2;
+      cake.rotation.y += (home - cake.rotation.y) * Math.min(1, dt * 4);
+      vel = 0;
+    } else if (!dragging) {
       cake.rotation.y += vel * dt;
       vel *= Math.pow(0.03, dt);
       idle += dt;
@@ -509,6 +625,7 @@ export function createCake(canvas, { name, candles: candleCount }) {
       b.g.position.y = b.base + Math.sin(t * b.speed + b.phase) * 0.35;
       b.g.rotation.z = Math.sin(t * 0.6 + b.phase) * 0.08;
     }
+    updateCut(dt);
     for (const f of floaters) {
       f.m.position.y = f.base + Math.sin(t * f.speed + f.phase) * 0.6;
       f.m.rotation.y = Math.sin(t * 0.5 + f.phase) * 0.6;
@@ -530,10 +647,17 @@ export function createCake(canvas, { name, candles: candleCount }) {
     setBlow(s) { blow = s; },
     onAllOut(cb) { allOutCb = cb; },
     celebrate() { celebrateT = 0; },
+    // knife cuts a slice; onChop(n) on each cut, onDone when the slice is on the plate
+    cut(onDone, onChop) { mode = "cut"; frame(); cutT = 0; chops = 0; cutDone = onDone; chopCb = onChop; },
+    // the slice flies toward the camera ("for you")
+    giveSlice(onDone) { giveT = 0; giveDone = onDone; },
     litCount: () => candles.filter((c) => c.lit).length,
     reset() {
       for (const c of candles) { c.lit = true; c.health = 1; c.fade = 0; c.resist = 0.65 + Math.random() * 0.8; }
       firedAllOut = false; celebrateT = -1; blow = 0;
+      cutT = giveT = -1; cutDone = giveDone = null; shake = 0; cake.position.x = 0;
+      knife.visible = slice.visible = plate.visible = false;
+      slice.position.set(0, 0, 0); slice.rotation.y = 0; slice.scale.setScalar(1);
       mode = "intro"; frame();
     },
     resume() { if (!running) { running = true; last = performance.now(); raf = requestAnimationFrame(loop); } },

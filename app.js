@@ -137,24 +137,50 @@ $("gateBtn").addEventListener("click", async () => {
 });
 
 // ── 00b Countdown to her birthday ─────────────────────────────────
-let cdTimer = 0;
+let cdTimer = 0, clockSkew = 0;
+// Use the web server's clock (the HTTP Date header) so a wrong phone clock
+// can't open the gift early or late. Only corrects skews over 30 s.
+async function syncClock() {
+  try {
+    const t0 = Date.now();
+    const r = await fetch(location.pathname + "?t=" + t0, { method: "HEAD", cache: "no-store" });
+    const d = Date.parse(r.headers.get("date"));
+    if (!isNaN(d)) {
+      const skew = d + (Date.now() - t0) / 2 - Date.now();
+      clockSkew = Math.abs(skew) > 30000 ? skew : 0;
+    }
+  } catch {}
+}
+syncClock();
+const now = () => Date.now() + clockSkew;
+function setTile(el, v) {
+  if (el.textContent === v) return;
+  el.textContent = v;
+  const tile = el.parentElement;
+  tile.classList.remove("tick"); void tile.offsetWidth; tile.classList.add("tick");
+}
 const pad2 = (n) => String(n).padStart(2, "0");
 function startCountdown() {
   show("countdown");
-  $("cdMsg").textContent = CONFIG.countdownMsg;
+  $("cdMsg").textContent = fill(CONFIG.countdownMsg);
   const target = new Date(CONFIG.herBirthday);
-  $("cdDate").textContent = "🎂 " + target.toLocaleString("en-IN", { day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit" });
+  const IST = { timeZone: "Asia/Kolkata" };
+  const day = target.toLocaleDateString("en-IN", { ...IST, day: "numeric", month: "long" });
+  const time = target.toLocaleTimeString("en-IN", { ...IST, hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase();
+  $("cdDate").textContent = `📅 ${day} · ${time} (India time)`;
   $("skipBtn").classList.toggle("hidden", !testing);
   const tick = () => {
-    const left = Math.max(0, target - Date.now());
+    const left = Math.max(0, target - now());
     const s = Math.floor(left / 1000);
-    $("cdD").textContent = pad2(Math.floor(s / 86400));
-    $("cdH").textContent = pad2(Math.floor(s / 3600) % 24);
-    $("cdM").textContent = pad2(Math.floor(s / 60) % 60);
-    $("cdS").textContent = pad2(s % 60);
+    setTile($("cdD"), pad2(Math.floor(s / 86400)));
+    setTile($("cdH"), pad2(Math.floor(s / 3600) % 24));
+    setTile($("cdM"), pad2(Math.floor(s / 60) % 60));
+    setTile($("cdS"), pad2(s % 60));
     if (left === 0) {
       clearInterval(cdTimer);
       if ($("openGift").classList.contains("hidden")) {
+        $("cdLeft").textContent = "Time aayiduchu! 🥳";
+        document.querySelector(".cd-card").classList.add("ready");
         $("openGift").classList.remove("hidden");
         $("skipBtn").classList.add("hidden");
         audio.chime();
@@ -163,6 +189,7 @@ function startCountdown() {
     }
   };
   clearInterval(cdTimer);
+  syncClock().then(tick);
   tick();
   cdTimer = setInterval(tick, 1000);
 }
@@ -250,8 +277,70 @@ async function allOut() {
   $("blowSub").textContent = `Happy Birthday, ${name}! Love you, ${nick} 🎂`;
   await wait(3800);
   heartRate = 1100;
+  if (!cake) return $("toArrow").classList.remove("hidden");
+  // the knife cuts the first slice, then the popup asks for it 🍰
+  setLine($("blowLine"), "Ippo cake cut pannalaam! 🔪🎂");
+  $("blowSub").textContent = "";
+  cake.cut(openPiece, () => { audio.pop(); confetti.hearts(6); });
+}
+
+// ── 02a "First piece enakku tharuviya?" ───────────────────────────
+let pieceStage = -1, pieceBusy = false;
+function setPiece({ emoji, q, sub }) {
+  const st = $("pieceEmoji");
+  st.textContent = emoji;
+  st.classList.remove("swap"); void st.offsetWidth; st.classList.add("swap");
+  for (const [id, t] of [["pieceQ", q], ["pieceSub", sub || ""]]) {
+    const el = $(id);
+    el.textContent = fill(t);
+    el.classList.remove("qin"); void el.offsetWidth; el.classList.add("qin");
+  }
+}
+function openPiece() {
+  const P = CONFIG.piece;
+  pieceStage = -1; pieceBusy = false;
+  setPiece(P);
+  $("pieceYes").textContent = P.yes;
+  $("pieceNo").textContent = P.no;
+  $("pieceYes").style.scale = "";
+  $("pieceBtns").classList.remove("hidden");
+  $("piecePop").classList.remove("hidden", "closing");
+  setLine($("blowLine"), "First piece ready! 🍰");
+  audio.chime();
+}
+async function pieceYes() {
+  if (pieceBusy) return;
+  pieceBusy = true;
+  audio.chime();
+  $("pieceBtns").classList.add("hidden");
+  setPiece(CONFIG.piece.thanks);
+  confetti.hearts(40);
+  await wait(2300);
+  $("piecePop").classList.add("closing");
+  await wait(300);
+  $("piecePop").classList.add("hidden");
+  cake.giveSlice(() => confetti.hearts(30));
+  setLine($("blowLine"), "Yummy! 😋 Thank you, " + nick + " 💗");
+  await wait(1800);
   $("toArrow").classList.remove("hidden");
 }
+$("pieceYes").addEventListener("click", pieceYes);
+$("pieceNo").addEventListener("click", async () => {
+  const S = CONFIG.piece.noStages || [];
+  if (pieceBusy) return;
+  if (pieceStage >= S.length - 1) return pieceYes(); // last stage: "Sari, tharuven 😌"
+  pieceBusy = true;
+  audio.sad();
+  const card = $("pieceCard");
+  card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+  $("pieceEmoji").textContent = "💔";
+  await wait(600);
+  pieceStage++;
+  setPiece(S[pieceStage]);
+  $("pieceNo").textContent = S[pieceStage].no;
+  $("pieceYes").style.scale = String(1 + (pieceStage + 1) * 0.15);
+  pieceBusy = false;
+});
 
 // ── 02b Shoot the heart with the arrow ────────────────────────────
 const arrowScene = createArrowScene($("bowCanvas"), $("target"), {
@@ -330,27 +419,40 @@ function setLove({ emoji, q, sub }) {
   const st = $("loveEmoji");
   st.textContent = emoji;
   st.classList.remove("swap"); void st.offsetWidth; st.classList.add("swap");
-  $("loveQ").textContent = fill(q);
-  $("loveSub").textContent = fill(sub || "");
+  for (const [id, t] of [["loveQ", q], ["loveSub", sub || ""]]) {
+    const el = $(id);
+    el.textContent = fill(t);
+    el.classList.remove("qin"); void el.offsetWidth; el.classList.add("qin");
+  }
+}
+let busy = false;
+function taunt(x, y, text) {
+  const t = document.createElement("div");
+  t.className = "taunt";
+  t.textContent = text;
+  t.style.left = x + "px";
+  t.style.top = y + "px";
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 1400);
 }
 function resetLove() {
   stage = 0; dodges = 0; noIsYes = false;
   const no = $("noBtn");
   no.classList.remove("runaway");
-  no.style.left = no.style.top = "";
+  no.style.left = no.style.top = no.style.scale = "";
   no.textContent = "No 🙄";
+  busy = false;
   $("loveBtns").appendChild(no); // back inside the card
-  $("yesBtn").style.transform = "";
+  $("yesBtn").style.scale = "";
   $("loveBtns").classList.remove("hidden");
   $("toQuiz").classList.add("hidden");
   setLove(CONFIG.love[0]);
 }
-$("toLove").addEventListener("click", () => {
-  audio.pop();
-  tree.stop();
+// after the quiz: the REAL final question
+async function goLove() {
   resetLove();
   show("love");
-});
+}
 function sayYes() {
   audio.chime();
   $("loveBtns").classList.add("hidden");
@@ -364,6 +466,10 @@ function sayYes() {
 }
 function dodge() {
   const no = $("noBtn"), yes = $("yesBtn").getBoundingClientRect();
+  const was = no.getBoundingClientRect();
+  const T = CONFIG.taunts || [], L = CONFIG.noLabels || [];
+  if (T.length) taunt(was.left + was.width / 2, was.top + was.height / 2, T[dodges % T.length]);
+  audio.boing();
   dodges++;
   lastDodge = performance.now();
   // move it to <body> so "fixed" means the whole screen, not the card
@@ -379,22 +485,33 @@ function dodge() {
   }
   no.style.left = x + "px";
   no.style.top = y + "px";
-  $("yesBtn").style.transform = `scale(${Math.min(1.6, 1 + dodges * 0.08)})`;
+  $("yesBtn").style.scale = String(Math.min(1.7, 1.3 + dodges * 0.06));
+  no.style.scale = "";
+  no.classList.remove("wiggle"); void no.offsetWidth; no.classList.add("wiggle");
+  if (!noIsYes && L.length) no.textContent = L[(dodges - 1) % L.length];
+  if (dodges === 4) setLove({ emoji: "😭", q: "{name} madam, please Yes sollunga!", sub: "No button-ae tired aagiduchu 😂" });
   if (dodges >= 7 && !noIsYes) {
     noIsYes = true;
     no.textContent = "Sari sari, Yes 💖";
   }
 }
 $("yesBtn").addEventListener("click", sayYes);
-$("noBtn").addEventListener("click", () => {
+$("noBtn").addEventListener("click", async () => {
   if (noIsYes) return sayYes();
-  if (performance.now() - lastDodge < 400) return;
-  audio.pop();
-  if (!lastStage()) {
-    stage++;
-    setLove(CONFIG.love[stage]);
-    $("yesBtn").style.transform = `scale(${1 + stage * 0.1})`;
-  } else dodge();
+  if (busy || performance.now() - lastDodge < 400) return;
+  if (lastStage()) return dodge();
+  // a little drama before the next "think again" stage
+  busy = true;
+  audio.sad();
+  const card = $("loveCard"), no = $("noBtn");
+  card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+  $("loveEmoji").textContent = "💔";
+  await wait(650);
+  stage++;
+  setLove(CONFIG.love[stage]);
+  $("yesBtn").style.scale = String(1 + stage * 0.12);
+  no.style.scale = String(1 - stage * 0.1);
+  busy = false;
 });
 // on the last stage the No button runs away before it can be pressed
 $("noBtn").addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && lastStage() && !noIsYes) dodge(); });
@@ -404,6 +521,12 @@ $("noBtn").addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse
 let qi = 0, picks = [];
 $("toQuiz").addEventListener("click", () => {
   audio.pop();
+  show("quiz");
+  showResult();
+});
+$("toLove").addEventListener("click", () => {
+  audio.pop();
+  tree.stop();
   qi = 0; picks = [];
   $("quizPanel").classList.remove("hidden", "out");
   $("quizResult").classList.add("hidden");
@@ -445,7 +568,7 @@ async function nextQ() {
   await wait(330);
   qi++;
   if (qi < CONFIG.quiz.length) renderQ();
-  else showResult();
+  else goLove();
 }
 
 let choosing = false;

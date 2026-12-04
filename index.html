@@ -41,17 +41,24 @@
   <!-- 00b — Countdown to her birthday -->
   <section id="countdown" class="scene page">
     <div class="panel cd-card">
-      <div class="gift" aria-hidden="true"><div class="lid"></div><div class="box"></div><div class="ribbon"></div></div>
-      <span class="pill">Advance Happy Birthday 🎂</span>
-      <h2 class="cd-title"><span class="her-name"></span> madam 💗</h2>
-      <p class="cd-msg" id="cdMsg"></p>
+      <div class="cd-hero">
+        <span class="cd-float f1" aria-hidden="true">🎈</span>
+        <span class="cd-float f2" aria-hidden="true">🎀</span>
+        <span class="cd-float f3" aria-hidden="true">✨</span>
+        <span class="cd-float f4" aria-hidden="true">🎈</span>
+        <p class="cd-kicker">Advance Happy Birthday</p>
+        <h2 class="cd-title"><span class="her-name"></span> madam 💗</h2>
+      </div>
+      <div class="gift-badge" aria-hidden="true"><div class="gift"><div class="lid"></div><div class="box"></div><div class="ribbon"></div></div></div>
+      <p class="cd-left" id="cdLeft">Un gift open aaga innum…</p>
       <div class="cd-grid">
-        <div><b id="cdD">00</b><span>Naal</span></div>
-        <div><b id="cdH">00</b><span>Mani</span></div>
-        <div><b id="cdM">00</b><span>Nimisham</span></div>
-        <div><b id="cdS">00</b><span>Second</span></div>
+        <div class="cd-unit"><div class="tile"><b id="cdD">00</b></div><span>Naal</span></div>
+        <div class="cd-unit"><div class="tile"><b id="cdH">00</b></div><span>Mani</span></div>
+        <div class="cd-unit"><div class="tile"><b id="cdM">00</b></div><span>Nimisham</span></div>
+        <div class="cd-unit"><div class="tile"><b id="cdS">00</b></div><span>Second</span></div>
       </div>
       <p class="cd-date" id="cdDate"></p>
+      <div class="cd-note"><p class="cd-msg" id="cdMsg"></p></div>
       <button id="openGift" class="btn glow hidden">Un gift-a open pannu 🎁</button>
       <button id="skipBtn" class="skip hidden">Skip ⏭ (testing mattum)</button>
     </div>
@@ -83,6 +90,19 @@
     </div>
   </section>
 
+  <!-- 02a — First piece popup (after the knife cuts the cake) -->
+  <div id="piecePop" class="pop hidden" role="dialog" aria-modal="true" aria-labelledby="pieceQ">
+    <div class="pop-card" id="pieceCard">
+      <div class="sticker" id="pieceEmoji">🍰</div>
+      <h3 id="pieceQ"></h3>
+      <p class="muted" id="pieceSub"></p>
+      <div class="love-btns" id="pieceBtns">
+        <button id="pieceYes" class="btn"></button>
+        <button id="pieceNo" class="btn ghost"></button>
+      </div>
+    </div>
+  </div>
+
   <!-- 02b — Shoot the heart -->
   <section id="arrow" class="scene">
     <div class="top-text">
@@ -112,7 +132,7 @@
       <p class="once">Once again</p>
       <h2 class="tree-hb">Happy Birthday</h2>
       <p class="tree-name" id="treeName"></p>
-      <button id="toLove" class="btn glow hidden">One question for you 🥺</button>
+      <button id="toLove" class="btn glow hidden">Konjam funny questions 😜</button>
     </div>
   </section>
 
@@ -126,7 +146,7 @@
         <button id="yesBtn" class="btn">Yes 💖</button>
         <button id="noBtn" class="btn ghost">No 🙄</button>
       </div>
-      <button id="toQuiz" class="btn glow hidden">Konjam funny questions 😜</button>
+      <button id="toQuiz" class="btn glow hidden">Un result paaru 🏆</button>
     </div>
   </section>
 

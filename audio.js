@@ -105,6 +105,43 @@ export function whoosh() {
   src.start(t);
 }
 
+// "Wah wah wah waaah" – the sad trombone for a No
+export function sad() {
+  if (!ctx) return;
+  const t0 = ctx.currentTime + 0.02;
+  [[62, 0.32], [61, 0.32], [60, 0.32], [59, 1.1]].reduce((t, [n, d], i) => {
+    const o = ctx.createOscillator(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+    o.type = "sawtooth"; o.frequency.value = NOTE(n - 12);
+    if (i === 3) { // wobble on the last note
+      const lfo = ctx.createOscillator(), lg = ctx.createGain();
+      lfo.frequency.value = 6; lg.gain.value = 5;
+      lfo.connect(lg).connect(o.frequency); lfo.start(t); lfo.stop(t + d);
+    }
+    f.type = "lowpass"; f.frequency.value = 900;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.16, t + 0.04);
+    g.gain.setValueAtTime(0.16, t + d * 0.7);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(f).connect(g).connect(master);
+    o.start(t); o.stop(t + d + 0.05);
+    return t + d;
+  }, t0);
+}
+
+// Cartoon "boing" when the No button jumps away
+export function boing() {
+  if (!ctx) return;
+  const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = "triangle";
+  o.frequency.setValueAtTime(180, t);
+  o.frequency.exponentialRampToValueAtTime(620, t + 0.18);
+  o.frequency.exponentialRampToValueAtTime(380, t + 0.32);
+  g.gain.setValueAtTime(0.22, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35);
+  o.connect(g).connect(master);
+  o.start(t); o.stop(t + 0.4);
+}
+
 // "Happy Birthday to You" (public domain), music box + pads
 export function playBirthday() {
   if (!ctx) return 0;

@@ -16,7 +16,7 @@ export const CONFIG = {
   myBirthday: { day: 0, month: 0 }, // TODO: your birthday, e.g. { day: 14, month: 3 } for 14 March
 
   // ── Countdown to HER birthday (India time) ──
-  herBirthday: "2026-12-31T00:00:00+05:30", // TODO: her birthday, midnight
+  herBirthday: "2026-12-10T00:00:00+05:30", // 10 December, 12:00 AM India time
   countdownMsg: "Marakkaama intha countdown mudiyumbodhu inga vandhu paaru… unakkaga oru gift vechirukken 🎁",
 
   // Testing only: shows a Skip button on the countdown. Set to false before she sees it.
@@ -28,14 +28,34 @@ export const CONFIG = {
   // ── After the cake: the big "once again" wish under the heart tree ──
   treeLine: "my lovely {name} madam 💗",
 
-  // ── "Do you love me?" – every No brings the next stage; on the last one the No button runs away ──
+  // ── After the candles: the knife cuts a slice, then this popup ──
+  // Each No goes to the next stage; on the last stage the No button says yes 😌
+  piece: {
+    emoji: "🍰",
+    q: "First piece enakku tharuviya, tara maattiya? 🥺",
+    sub: "Birthday girl kaiyaala first piece… adhu romba special",
+    yes: "Tharuven 🥰",
+    no: "Tara maatten 😜",
+    noStages: [
+      { emoji: "😤", q: "Ennadhu?! Tara maattiya? 😤", sub: "Birthday girl-ae ivlo selfish-a? Half piece-aavadhu kudu 🥺", no: "Mudiyaadhu 😝" },
+      { emoji: "😭", q: "Please… oru chinna piece mattum 🥺", sub: "Illana inga ukkaandhu azhuven 😭", no: "Sari, tharuven 😌" },
+    ],
+    thanks: { emoji: "🥹", q: "Aww! Thank you {name} madam… 😘", sub: "Un kaiyaala first piece… idhuvae enakku periya gift 💗" },
+  },
+
+  // ── "Do you love me?" – the REAL final question, after the quiz.
+  // Every No brings the next stage; on the last one the No button runs away.
   love: [
-    { emoji: "🥺", q: "Do you love me? Unmaiya mattum sollu! 😂", sub: "Olunga yosichu click pannu…" },
-    { emoji: "😳", q: "Ennadhu, No-va?! 😳", sub: "Innoru thadavai yosi… en moonjiya paaru 🥺" },
-    { emoji: "😢", q: "{nick}, olunga yosichu sollu!", sub: "Last chance… correct-a choose pannu 😤" },
-    { emoji: "😭", q: "{name} madam, please Yes sollunga!", sub: "No button-ae tired aagiduchu 😂" },
+    { emoji: "🥺", q: "Do you love me? Unmaiya mattum sollu! 😂", sub: "Sorry, adhu kadaisi kelvi illa… IDHU dhaan real final kelvi 😏" },
+    { emoji: "😳", q: "Ennadhu, No-va?! 😳", sub: "Kai thavari click aayiduchu-nu theriyum… innoru thadavai yosi 🥺" },
+    { emoji: "😢", q: "{nick}, olunga yosichu sollu!", sub: "Paaru, Yes button evlo periya-aagiduchu 😂" },
+    { emoji: "😏", q: "Sari, No-va click pannu paappom!", sub: "Mudinja pidi 😜" },
   ],
-  loveYes: { emoji: "🥰", q: "Theriyum! Nee ennai romba love pannura 🥰", sub: "Naanum thaan {nick}, eppovume 💗" },
+  // the No button says these while it runs away
+  noLabels: ["Pakka-va? 🤨", "Sure-a? 😏", "Yosi 🤔", "Venaam 😭", "Please 🥺", "Tired 😩"],
+  // little bubbles left behind where the No button was
+  taunts: ["Hehe 😜", "Pidi paappom 😂", "Too slow 🐢", "Nope 🙅‍♀️", "Aiyo 🤭", "Innum try pannu 😆", "Mudiyaadhu 😝"],
+  loveYes: { emoji: "🥰", q: "Theriyum! Unakku enna pidikkum-nu 🥰", sub: "Naanum thaan {nick}, eppovume 💗" },
 
   // ── Funny questions (Tanglish) ──────────────────────────────
   // tag: "me" = she picks herself, "you" = she picks you, "us" = the cute option (decides the result)
